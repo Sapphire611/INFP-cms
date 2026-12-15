@@ -1,5 +1,13 @@
-import type { LucideIcon } from "lucide-react";
-import { Users, LayoutDashboard, UsersRound, ShieldCheck, MessageSquare, KeyRound } from "lucide-react";
+import {
+  type LucideIcon,
+  Users,
+  LayoutDashboard,
+  UsersRound,
+  ShieldCheck,
+  MessageSquare,
+  KeyRound,
+  Library,
+} from "lucide-react";
 
 export interface NavSubItem {
   title: string;
@@ -57,6 +65,12 @@ export const sidebarItems: NavGroup[] = [
         title: "模型管理",
         url: "/cms/models",
         icon: KeyRound,
+        superAdminOnly: true,
+      },
+      {
+        title: "个人知识库",
+        url: "/cms/knowledge",
+        icon: Library,
         superAdminOnly: true,
       },
       {
