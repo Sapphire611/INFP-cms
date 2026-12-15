@@ -7,7 +7,15 @@ export interface SearchSource {
   url: string;
 }
 
+export interface KnowledgeHit {
+  id: string;
+  title: string;
+  part: number;
+  text: string;
+  score: number;
+}
 export interface Message {
+  knowledge?: KnowledgeHit[];
   id: string;
   role: "user" | "assistant" | "system";
   content: string;
@@ -66,6 +74,7 @@ export interface ConversationSummary {
 }
 
 export interface SendMessageRequest {
+  target?: import("@/lib/chat-intent").ChatTarget;
   conversationId: string;
   message: string;
   agentId: string;
@@ -93,6 +102,7 @@ export interface UpdateConversationRequest {
 
 /** SSE stream event types from /api/chat */
 export type ChatStreamEvent =
+  | { type: "sources"; mode: string; hits: KnowledgeHit[] }
   | { type: "text"; content: string }
   | {
       type: "tool-call";
