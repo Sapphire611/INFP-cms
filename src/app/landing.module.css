@@ -1,0 +1,186 @@
+.landing {
+  --ink: #f3f5ff;
+  --muted: #afbcd6;
+  --accent: #bdeaff;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 38%, #101d43, #050816 65%);
+  font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.landing header,
+.landing nav,
+.brand,
+.start,
+.login {
+  display: flex;
+  align-items: center;
+}
+.landing header {
+  padding: 24px clamp(22px, 5vw, 80px);
+  justify-content: space-between;
+  z-index: 1;
+}
+.brand {
+  gap: 13px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.8px;
+}
+.avatar {
+  width: 37px;
+  aspect-ratio: 1;
+  border-radius: 25%;
+  position: relative;
+  background: url(/studio/sapphire.jpg) center/cover;
+}
+.landing nav {
+  gap: 26px;
+  font-size: 14px;
+}
+.landing nav a:first-child {
+  color: var(--muted);
+}
+.landing nav a:first-child:hover {
+  text-decoration: underline;
+}
+.login {
+  background: var(--accent);
+  padding: 10px 25px;
+  color: #082651;
+  border-radius: 30px;
+  font-weight: 600;
+}
+.login:hover {
+  background: #99ceff;
+}
+.landing main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 0 44px;
+  isolation: isolate;
+}
+.scene {
+  width: 100%;
+  height: clamp(265px, 45svh, 600px);
+  position: relative;
+  background: radial-gradient(ellipse closest-side, #3446a447, transparent);
+}
+.scene canvas {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 6px #508dff40);
+}
+.landing h1 {
+  font-size: clamp(42px, 7vw, 96px);
+  font-weight: 650;
+  letter-spacing: -0.065em;
+  line-height: 1.15;
+}
+.landing h1 span {
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
+  background: linear-gradient(100deg, #77ddff, #a599ff 60%, #e69fff);
+  background-clip: text;
+  color: transparent;
+}
+.landing p {
+  margin: 18px 16px 0;
+  color: var(--muted);
+  font-size: clamp(16px, 1.5vw, 20px);
+  line-height: 1.75;
+}
+.break {
+  display: none;
+}
+.start {
+  gap: 16px;
+  justify-content: center;
+  margin-top: 34px;
+  background: var(--accent);
+  color: #10254b;
+  border-radius: 100px;
+  font-size: 17px;
+  font-weight: 550;
+  padding: 16px 34px;
+  box-shadow: 0 7px 19px #19254826;
+  transition:
+    transform 0.2s,
+    background 0.2s;
+}
+.start:hover {
+  transform: translateY(-3px);
+  background: #e0f6ff;
+}
+.landing small,
+.landing footer {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 18px 18px 0;
+}
+.landing footer {
+  text-align: center;
+  font-size: 12px;
+  padding-bottom: 24px;
+  opacity: 0.8;
+}
+@media (max-width: 650px) {
+  .landing header {
+    padding: 18px 20px;
+  }
+  .landing nav {
+    gap: 16px;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 18px;
+    gap: 10px;
+  }
+  .avatar {
+    width: 31px;
+  }
+  .login {
+    padding: 8px 17px;
+  }
+  .scene {
+    height: clamp(230px, 37svh, 390px);
+    margin-bottom: 16px;
+  }
+  .landing h1 {
+    font-size: 10.6vw;
+  }
+  .break {
+    display: block;
+  }
+  .landing small {
+    font-size: 12px;
+    text-wrap: balance;
+  }
+  .start {
+    margin-top: 26px;
+    font-size: 16px;
+    padding: 14px 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start {
+    transition: none;
+  }
+}
+@media (min-width: 651px) and (max-height: 820px) {
+  .landing main {
+    padding: 0 0 16px;
+  }
+  .landing h1 {
+    font-size: min(7vw, 10vh);
+  }
+  .start {
+    margin-top: 22px;
+  }
+}

@@ -346,7 +346,7 @@
   --w: min(12cqw, 16vh, 148px);
   position: absolute;
   width: var(--w);
-  aspect-ratio: 4/5;
+  aspect-ratio: 1;
   border-radius: 12%;
   pointer-events: auto;
   overflow: hidden;
@@ -379,60 +379,27 @@
   --r: -10deg;
   left: 2.6%;
   top: 9%;
-  aspect-ratio: 1;
 }
 .code {
   --r: -6deg;
   left: 2.8%;
   top: 30%;
-  background: linear-gradient(145deg, #e3efff, #fff 54%, #e3f3dd);
-  container-type: inline-size;
-}
-.code span {
-  position: absolute;
-  top: 10%;
-  left: 12%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  width: 48%;
-  aspect-ratio: 1;
-  padding: 0 3% 1% 0;
-  border-radius: 10%;
-  background: #3178c6;
-  color: white;
-  font:
-    bold 29cqw/1.1 Arial,
-    sans-serif;
-  letter-spacing: -0.05em;
+  background: #f1faed;
 }
 .code img {
-  position: absolute;
-  bottom: 8%;
-  right: 11%;
-  width: 47%;
-  height: auto;
+  padding: 13%;
 }
 .studio-project {
   z-index: 1;
   --r: -10deg;
   right: 11%;
   top: 17%;
-  background:
-    radial-gradient(circle at 90% 10%, #835ebf, transparent 60%), linear-gradient(160deg, #1c1a47, #090b22 70%);
-  color: white;
-  font:
-    500 min(1.95cqw, 2.6vh, 23px)/1.05 "Segoe UI",
-    sans-serif;
-  letter-spacing: -0.04em;
+  background: linear-gradient(145deg, #835ebf, #1c1a47 70%);
 }
-.studio-project .studio-avatar {
-  display: block;
-  width: 44%;
-  margin: 0 auto 10%;
-}
-.studio-project .studio-avatar::after {
-  width: 52%;
+.studio-bot {
+  position: absolute;
+  inset: 12%;
+  background: url("/studio/robot.svg") center/contain no-repeat;
 }
 .portrait .studio-avatar {
   display: block;
@@ -451,11 +418,11 @@
   --r: 9deg;
   right: 2%;
   top: 6%;
-  aspect-ratio: 1;
   background: #fff;
 }
 .study img {
-  transform: scale(1.27);
+  clip-path: circle(22% at 50% 36%);
+  transform: scale(1.85) translateY(14%);
 }
 
 .big-pin {
@@ -501,17 +468,6 @@
   .study {
     z-index: 1;
   }
-  .study img {
-    transform: scale(1.15);
-  }
-  .studio-project {
-    font-size: 0;
-  }
-  .studio-project .studio-avatar {
-    width: 60%;
-    margin: 0 auto;
-  }
-
   .studio-greeting p {
     font-size: 14px;
   }
