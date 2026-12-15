@@ -7,7 +7,7 @@
 
 import { useState, useRef, useEffect } from "react";
 
-import { MessageSquare, Trash2, Pencil } from "lucide-react";
+import { Trash2, Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -83,13 +83,12 @@ export function ConversationItem({ conversation, isActive, onSelect, onDelete }:
     <>
       <div
         className={cn(
-          "group flex cursor-pointer items-center gap-2 rounded-lg p-3 transition-colors",
-          "hover:bg-muted/50",
-          isActive && "bg-muted",
+          "history-row group flex cursor-pointer items-center gap-1 rounded-full px-3 transition-colors",
+          isActive && "history-active",
         )}
+        title={new Date(conversation.updatedAt).toLocaleDateString("zh-CN")}
         onClick={onSelect}
       >
-        <MessageSquare className="text-muted-foreground h-4 w-4 shrink-0" />
         <div className="min-w-0 flex-1">
           {isEditing ? (
             <Input
@@ -103,11 +102,11 @@ export function ConversationItem({ conversation, isActive, onSelect, onDelete }:
             />
           ) : (
             <div className="flex items-center gap-1.5">
-              <div className="truncate text-sm font-medium">{conversation.title}</div>
+              <div className="truncate font-normal">{conversation.title}</div>
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-5 w-5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                className="h-5 w-5 shrink-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100"
                 onClick={handleStartEdit}
                 title="编辑标题"
               >
@@ -115,17 +114,11 @@ export function ConversationItem({ conversation, isActive, onSelect, onDelete }:
               </Button>
             </div>
           )}
-          <div className="text-muted-foreground text-xs">
-            {new Date(conversation.updatedAt).toLocaleDateString("zh-CN", {
-              month: "short",
-              day: "numeric",
-            })}
-          </div>
         </div>
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+          className="h-6 w-6 shrink-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100"
           title="删除对话"
           onClick={(e) => {
             e.stopPropagation();

@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: { position: "bottom-right" },
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
   },

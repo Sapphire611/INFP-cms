@@ -2,14 +2,15 @@
  * @jest-environment node
  */
 import { NextRequest, NextResponse } from "next/server";
+
+import { verify } from "jsonwebtoken";
+
 import { authMiddleware } from "@/middleware/auth-middleware";
 
 // Mock jsonwebtoken so we can control token verification
 jest.mock("jsonwebtoken", () => ({
   verify: jest.fn(),
 }));
-
-import { verify } from "jsonwebtoken";
 
 // jsonwebtoken 的 verify 是重载函数，jest mock 下推不出返回类型，这里放宽
 const mockVerify = verify as unknown as jest.Mock;
@@ -53,12 +54,8 @@ describe("authMiddleware", () => {
       expect(res.headers.get("Location")).toBeNull();
     });
 
-    it("redirects from /chat to /login", () => {
-      const req = createMockRequest("/chat");
-      const res = authMiddleware(req);
-
-      expect(res.status).toBe(307);
-      expect(res.headers.get("Location")).toBe("http://localhost:3000/login");
+    it("allows guests to open the shared chat page", () => {
+      expect(authMiddleware(createMockRequest("/chat")).status).toBe(200);
     });
 
     it("redirects from /chat/subpath to /login", () => {

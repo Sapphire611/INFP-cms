@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+
 import { verify } from "jsonwebtoken";
-import { ROUTE_PERMISSIONS, SUPER_ADMIN_ONLY_ROUTES } from "@/types/permission";
+
 import type { JWTPayload } from "@/lib/jwt";
+import { ROUTE_PERMISSIONS, SUPER_ADMIN_ONLY_ROUTES } from "@/types/permission";
 
 function decodeToken(token: string): JWTPayload | null {
   try {
@@ -16,46 +18,37 @@ export function authMiddleware(req: NextRequest) {
   const authToken = req.cookies.get("auth-token")?.value;
   const userInfo = req.cookies.get("user-info");
 
-  const isLoggedIn = !!(authToken && userInfo);
+  if (!authToken || !userInfo) {
+    if ((pathname.startsWith("/cms") && pathname !== "/cms/login") || pathname.startsWith("/chat/")) {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
+    return NextResponse.next();
+  }
+  if (pathname === "/login" || pathname.startsWith("/auth")) return NextResponse.redirect(new URL("/chat", req.url));
+  return authenticatedRoute(req, authToken);
+}
+function authenticatedRoute(req: NextRequest, authToken: string) {
+  const { pathname } = req.nextUrl;
+  const payload = decodeToken(authToken);
 
-  // Redirect unauthenticated users away from protected routes
-  if (!isLoggedIn && pathname.startsWith("/cms") && pathname !== "/cms/login") {
-    return NextResponse.redirect(new URL("/login", req.url));
+  if (!payload) {
+    // Invalid/expired token — clear and redirect
+    const res = NextResponse.redirect(new URL("/login", req.url));
+    res.cookies.delete("auth-token");
+    res.cookies.delete("user-info");
+    return res;
   }
 
-  // Protect /chat routes (require login for all users)
-  if (!isLoggedIn && pathname.startsWith("/chat")) {
-    return NextResponse.redirect(new URL("/login", req.url));
-  }
-
-  // Redirect authenticated users away from auth pages
-  if (isLoggedIn && (pathname === "/login" || pathname.startsWith("/auth"))) {
-    return NextResponse.redirect(new URL("/chat", req.url));
-  }
-
-  // Check route-level permissions for authenticated users
-  if (isLoggedIn && authToken) {
-    const payload = decodeToken(authToken);
-
-    if (!payload) {
-      // Invalid/expired token — clear and redirect
-      const res = NextResponse.redirect(new URL("/login", req.url));
-      res.cookies.delete("auth-token");
-      res.cookies.delete("user-info");
-      return res;
+  // admin bypasses all permission checks
+  if (payload.userType !== "admin") {
+    // 超管专属路由：不看权限，直接拦（含其子路径）
+    if (SUPER_ADMIN_ONLY_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
+      return NextResponse.redirect(new URL("/unauthorized", req.url));
     }
 
-    // admin bypasses all permission checks
-    if (payload.userType !== "admin") {
-      // 超管专属路由：不看权限，直接拦（含其子路径）
-      if (SUPER_ADMIN_ONLY_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
-        return NextResponse.redirect(new URL("/unauthorized", req.url));
-      }
-
-      const requiredPermission = ROUTE_PERMISSIONS[pathname];
-      if (requiredPermission && !payload.permissions?.includes(requiredPermission)) {
-        return NextResponse.redirect(new URL("/unauthorized", req.url));
-      }
+    const requiredPermission = ROUTE_PERMISSIONS[pathname];
+    if (requiredPermission && !payload.permissions?.includes(requiredPermission)) {
+      return NextResponse.redirect(new URL("/unauthorized", req.url));
     }
   }
 

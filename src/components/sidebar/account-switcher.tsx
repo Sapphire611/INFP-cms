@@ -12,9 +12,9 @@ import {
   DropdownMenuGroup,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
-import { cn, getInitials } from "@/lib/utils";
+import { getInitials } from "@/lib/utils";
 
-export function AccountSwitcher() {
+export function AccountSwitcher({ compact = false }: { compact?: boolean }) {
   const { user, logout, loading } = useAuth();
 
   if (loading) {
@@ -32,10 +32,13 @@ export function AccountSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Avatar className="size-9 rounded-lg">
-          <AvatarImage src={user.avatar ?? undefined} alt={user.name} />
-          <AvatarFallback className="rounded-lg">{getInitials(user.name)}</AvatarFallback>
-        </Avatar>
+        <button type="button" className={compact ? "rail-user" : "inline-flex"} aria-label={"账户 · " + user.name}>
+          <Avatar className={compact ? "size-7" : "size-9 rounded-lg"}>
+            <AvatarImage src={user.avatar ?? undefined} alt="" />
+            <AvatarFallback className={compact ? "text-xs" : "rounded-lg"}>{getInitials(user.name)}</AvatarFallback>
+          </Avatar>
+          {compact && <span className="nav-label truncate">{user.name}</span>}
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-56 space-y-1 rounded-lg" side="bottom" align="end" sideOffset={4}>
         <div className="flex w-full items-center justify-between gap-2 px-1 py-1.5">
