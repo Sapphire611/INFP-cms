@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 // User interface
@@ -35,7 +36,6 @@ export async function validateCredentials(email: string, password: string): Prom
     .eq("email", email)
     .single();
 
-  console.log({ user });
   if (error || !user || !user.is_active) {
     return null;
   }
@@ -61,10 +61,7 @@ export async function validateCredentials(email: string, password: string): Prom
         // Auto-upgrade: Update the password to new format
         console.log("Auto-upgrading user password to new format:", user.id);
         const newHashedPassword = await hashPassword(hashedPassword);
-        await supabaseAdmin
-          .from("users")
-          .update({ password: newHashedPassword })
-          .eq("id", user.id);
+        await supabaseAdmin.from("users").update({ password: newHashedPassword }).eq("id", user.id);
       }
     }
   }
