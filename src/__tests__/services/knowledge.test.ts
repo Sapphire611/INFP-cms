@@ -8,6 +8,7 @@ import { streamText } from "ai";
 import { POST as ask } from "../../app/api/ask/route";
 import { GET, POST as manage } from "../../app/api/knowledge/route";
 import { requireAuth } from "../../lib/jwt";
+import { authorAnswer } from "../../services/author-answer";
 import { splitText, searchKnowledge } from "../../services/knowledge";
 
 jest.mock("../../lib/jwt", () => ({ requireAuth: jest.fn() }));
@@ -52,11 +53,11 @@ test("draft, publish, public SSE, withdraw and delete", async () => {
   expect((await searchKnowledge("React")).hits).toEqual([]);
   expect((await action(id, "publish")).status).toBe(200);
   await add("React 私密资料");
-  (streamText as jest.Mock).mockReturnValue({ stream: [{ type: "text-delta", text: "我的回答 [1]" }] });
   const output = await (await ask(request({ question: "你擅长 React 吗？" }))).text();
   expect(output).toContain("TypeScript");
   expect(output).not.toContain("私密");
-  expect(output).toContain("我的回答 [1]");
+  expect(output).toContain("公开资料摘录");
+  expect(streamText).not.toHaveBeenCalled();
   expect(output).toContain('"type":"done"');
   expect((await action(id, "hide", true)).status).toBe(200);
   expect((await searchKnowledge("React")).hits).toEqual([]);
@@ -70,7 +71,9 @@ test("no matching text skips generation and generation failure returns source", 
   (streamText as jest.Mock).mockImplementationOnce(() => {
     throw new Error("provider error");
   });
-  expect(await (await ask(request({ question: "摄影" }))).text()).toContain("暂时无法生成");
+  expect(await authorAnswer(request({}), "摄影", "", "ai").text()).toContain("暂时无法生成");
+  (streamText as jest.Mock).mockReturnValueOnce({ stream: [{ type: "text-delta", text: "我的回答 [1]" }] });
+  expect(await authorAnswer(request({}), "摄影", "", "ai").text()).toContain("我的回答 [1]");
 });
 test("semantic retrieval maps shuffled embeddings and filters unrelated chunks", async () => {
   process.env.RAG_EMBEDDING_MODEL = "ghp_demo";
@@ -87,6 +90,11 @@ test("semantic retrieval maps shuffled embeddings and filters unrelated chunks",
     )
     .mockResolvedValueOnce(Response.json({ data: [{ index: 0, embedding: [0, 3] }] }));
   await action(await add("项目".repeat(300) + "我爱打羽毛球"), "publish");
+  const guest = await (await ask(request({ question: "羽毛球", mode: "ai" }))).text();
+  expect(guest).toContain('"mode":"keyword"');
+  expect(guest).toContain("我爱打羽毛球 [1]");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(streamText).not.toHaveBeenCalled();
   const result = await searchKnowledge("业余爱好");
   expect(result.mode).toBe("semantic");
   expect(result.hits.map((h) => h.text)).toEqual(["我爱打羽毛球"]);

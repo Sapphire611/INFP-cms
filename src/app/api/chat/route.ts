@@ -55,12 +55,18 @@ async function routeQuestion(request: NextRequest, body: SendMessageRequest, use
     const conversation = await getConversationById(conversationId);
     if (conversation?.userId !== userId) return NextResponse.json({ error: "会话不存在" }, { status: 404 });
     await saveUserMessage(conversationId, message);
-    return authorAnswer(request, message, followsTopic(message) ? previous.slice(0, 500) : "", async (content) => {
-      await saveAssistantMessage(conversationId, content);
-      if (!conversationHistory.length && conversation.title === "新对话")
-        await updateConversationTitle(conversationId, message.slice(0, 32));
-      else await updateConversationTimestamp(conversationId);
-    });
+    return authorAnswer(
+      request,
+      message,
+      followsTopic(message) ? previous.slice(0, 500) : "",
+      "ai",
+      async (content) => {
+        await saveAssistantMessage(conversationId, content);
+        if (!conversationHistory.length && conversation.title === "新对话")
+          await updateConversationTitle(conversationId, message.slice(0, 32));
+        else await updateConversationTimestamp(conversationId);
+      },
+    );
   }
 
   const stream = await streamChatResponse(conversationId, userId, message, agentId, conversationHistory);

@@ -152,10 +152,10 @@ function terms(text: string) {
   return tokens;
 }
 
-export async function searchKnowledge(question: string) {
+export async function searchKnowledge(question: string, retrieval: "local" | "auto" = "auto") {
   const docs = await documents(true);
   if (!docs.length) return { mode: "empty", hits: [] };
-  const semantic = Boolean(model()) && docs.every((d) => d.model === indexKey() && d.vectors);
+  const semantic = retrieval === "auto" && Boolean(model()) && docs.every((d) => d.model === indexKey() && d.vectors);
   const query = semantic ? (await embed([question]))[0] : null;
   const words = terms(question);
   const hits = docs

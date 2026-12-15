@@ -6,13 +6,16 @@ import { resolveApiConfig } from "@/services/aiProviderService";
 import { searchKnowledge } from "@/services/knowledge";
 import type { ChatStreamEvent } from "@/types/chat";
 
+type AnswerMode = "local" | "ai";
+
 async function findAuthorInfo(
   question: string,
   previous: string,
+  mode: AnswerMode,
 ): Promise<Awaited<ReturnType<typeof searchKnowledge>> | { reply: string }> {
   const name = authorNameQuestion(question);
   if (name === "display") return { reply: "你可以叫我 Sapphire611。" };
-  const result = await searchKnowledge(authorQuery(question, previous));
+  const result = await searchKnowledge(authorQuery(question, previous), mode === "local" ? "local" : "auto");
   if (!name) return result;
 
   // Only an explicit first-person statement or a labelled profile field can support a real name.
@@ -24,8 +27,14 @@ async function findAuthorInfo(
   return hits.length ? { ...result, hits } : { reply: "你可以叫我 Sapphire611。我的公开资料里没有注明真名。" };
 }
 
-async function respond(request: Request, question: string, previous: string, send: (event: ChatStreamEvent) => void) {
-  const info = await findAuthorInfo(question, previous);
+async function respond(
+  request: Request,
+  question: string,
+  previous: string,
+  answerMode: AnswerMode,
+  send: (event: ChatStreamEvent) => void,
+) {
+  const info = await findAuthorInfo(question, previous, answerMode);
   if ("reply" in info) {
     send({ type: "text", content: info.reply });
   } else {
@@ -37,6 +46,8 @@ async function respond(request: Request, question: string, previous: string, sen
         content:
           mode === "empty" ? "这里还没有发布资料，请稍后再来。" : "公开资料里没有找到相关内容。可以换个关键词试试。",
       });
+    } else if (answerMode === "local") {
+      send({ type: "text", content: "公开资料摘录：\n\n" + hits[0].text + " [1]" });
     } else {
       await generateAnswer(request, question, previous, hits, send);
     }
@@ -47,6 +58,7 @@ export function authorAnswer(
   request: Request,
   question: string,
   previous: string,
+  mode: AnswerMode,
   onComplete?: (content: string) => Promise<void>,
 ) {
   const encoder = new TextEncoder();
@@ -60,7 +72,7 @@ export function authorAnswer(
           controller.enqueue(encoder.encode("data: " + JSON.stringify(event) + "\n\n"));
       }
       try {
-        await respond(request, question, previous, send);
+        await respond(request, question, previous, mode, send);
         if (onComplete && !cancelled)
           await onComplete(content).catch(() => send({ type: "error", error: "回答已生成，但未能完整保存会话。" }));
         send({ type: "done", finishReason: "stop" });

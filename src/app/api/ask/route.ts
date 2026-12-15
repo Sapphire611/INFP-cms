@@ -16,5 +16,5 @@ export async function POST(request: Request) {
   if (++requests > 30) return Response.json({ error: "提问人数较多，请稍后再试。" }, { status: 429 });
 
   const previous = typeof body.previous === "string" ? body.previous.slice(0, 500) : "";
-  return authorAnswer(request, question, followsTopic(question) ? previous : "");
+  return authorAnswer(request, question, followsTopic(question) ? previous : "", "local");
 }
