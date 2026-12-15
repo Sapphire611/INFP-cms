@@ -1,19 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
-import path from "node:path";
 
-interface Document {
-  id: string;
-  title: string;
-  chunks: string[];
-  model?: string;
-  vectors?: number[][];
-}
+import { changeDocument, documents, saveDocument, type KnowledgeDocument } from "./knowledge-storage";
 
-const directory = () => process.env.RAG_DATA_DIR ?? path.join(homedir(), ".sapphire-studio", "knowledge");
-const filename = (id: string, published: boolean) =>
-  path.join(directory(), id + (published ? ".public.json" : ".draft.json"));
+export { changeDocument };
+
 const model = () => process.env.RAG_EMBEDDING_MODEL?.trim();
 const endpoint = () => process.env.RAG_EMBEDDING_BASE_URL?.replace(/\/+$/, "");
 const indexKey = () => (model() ? JSON.stringify([endpoint(), model()]) : undefined);
@@ -69,39 +59,16 @@ async function embed(input: string[]) {
 
 export async function addDocument(title: string, text: string) {
   const chunks = splitText(text);
-  const doc: Document = {
+  const doc: KnowledgeDocument = {
+    published: false,
     id: randomUUID(),
     title,
     chunks,
     model: indexKey(),
     vectors: model() ? await embed(chunks) : undefined,
   };
-  await mkdir(directory(), { recursive: true, mode: 0o700 });
-  const temp = path.join(directory(), doc.id + ".tmp");
-  await writeFile(temp, JSON.stringify(doc), { mode: 0o600 });
-  await rename(temp, filename(doc.id, false));
+  await saveDocument(doc);
   return doc.id;
-}
-
-export async function changeDocument(id: string, action: "publish" | "hide" | "delete", published: boolean) {
-  if (!/^[0-9a-f-]{36}$/.test(id)) throw new Error("Invalid id");
-  if (action === "delete") return unlink(filename(id, published));
-  return rename(filename(id, action === "hide"), filename(id, action === "publish"));
-}
-
-async function documents(publicOnly: boolean) {
-  const files = await readdir(directory()).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  });
-  const docs: (Document & { published: boolean })[] = [];
-  for (const file of files.sort()) {
-    const published = file.endsWith(".public.json");
-    if (!published && (publicOnly || !file.endsWith(".draft.json"))) continue;
-    const doc: Document = JSON.parse(await readFile(path.join(directory(), file), "utf8"));
-    docs.push({ ...doc, published });
-  }
-  return docs;
 }
 
 export async function listDocuments() {
@@ -112,7 +79,7 @@ export async function listDocuments() {
       title,
       count: chunks.length,
       published,
-      current: version === indexKey(),
+      current: (version ?? undefined) === indexKey(),
     })),
   };
 }
@@ -152,10 +119,10 @@ function terms(text: string) {
   return tokens;
 }
 
-export async function searchKnowledge(question: string, retrieval: "local" | "auto" = "auto") {
+export async function searchKnowledge(question: string) {
   const docs = await documents(true);
   if (!docs.length) return { mode: "empty", hits: [] };
-  const semantic = retrieval === "auto" && Boolean(model()) && docs.every((d) => d.model === indexKey() && d.vectors);
+  const semantic = Boolean(model()) && docs.every((d) => d.model === indexKey() && d.vectors);
   const query = semantic ? (await embed([question]))[0] : null;
   const words = terms(question);
   const hits = docs

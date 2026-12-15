@@ -1,8 +1,4 @@
 /** @jest-environment node */
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import path from "node:path";
-
 import { streamText } from "ai";
 
 import { POST as ask } from "../../app/api/ask/route";
@@ -10,29 +6,37 @@ import { GET, POST as manage } from "../../app/api/knowledge/route";
 import { requireAuth } from "../../lib/jwt";
 import { authorAnswer } from "../../services/author-answer";
 import { splitText, searchKnowledge } from "../../services/knowledge";
+import { documents, type KnowledgeDocument } from "../../services/knowledge-storage";
 
+const mockRows = new Map<string, KnowledgeDocument>();
+jest.mock("../../services/knowledge-storage", () => ({
+  documents: jest.fn((publicOnly: boolean) => [...mockRows.values()].filter((row) => !publicOnly || row.published)),
+  saveDocument: async (doc: KnowledgeDocument) => mockRows.set(doc.id, doc),
+  changeDocument: async (id: string, action: string) => {
+    if (action === "delete") mockRows.delete(id);
+    else mockRows.get(id)!.published = action === "publish";
+  },
+}));
 jest.mock("../../lib/jwt", () => ({ requireAuth: jest.fn() }));
 jest.mock("ai", () => ({ streamText: jest.fn() }));
 jest.mock("../../lib/ai-client", () => ({ createModelClient: () => ({ chat: () => ({}) }) }));
 jest.mock("../../services/aiProviderService", () => ({ resolveApiConfig: async () => ({}) }));
 
 const originalEnv = process.env;
-let directory: string;
-beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), "ghp_rag_"));
+beforeEach(() => {
+  mockRows.clear();
+  jest.clearAllMocks();
   process.env = {
     ...originalEnv,
-    RAG_DATA_DIR: directory,
     RAG_EMBEDDING_MODEL: "",
     RAG_MIN_SCORE: "0.4",
     RAG_EMBEDDING_API_KEY: "",
   };
   (requireAuth as jest.Mock).mockResolvedValue({ userType: "admin" });
 });
-afterEach(async () => {
+afterEach(() => {
   process.env = originalEnv;
   jest.restoreAllMocks();
-  await rm(directory, { recursive: true, force: true });
 });
 const request = (data: object) => new Request("http://localhost/", { method: "POST", body: JSON.stringify(data) });
 const add = async (text: string) => {
@@ -48,16 +52,35 @@ test("only administrators can list or change documents", async () => {
   expect((await GET()).status).toBe(403);
   expect((await manage(request({ action: "add", title: "ghp_test", text: "不可写入" }))).status).toBe(403);
 });
-test("draft, publish, public SSE, withdraw and delete", async () => {
+test.each([
+  ["你的工作经历有哪些？", "深视光拓"],
+  ["你做过哪些个人项目？", "bigImgPin"],
+  ["你的技术栈是什么？", "TypeScript"],
+  ["你的教育背景是什么？", "东华大学"],
+  ["你是怎么开发 Sapphire Studio 的？", "Next.js"],
+])("guest skips storage and gets a static answer: %s", async (question, expected) => {
+  await action(await add("ghp_private 工作经历"), "publish");
+  jest.mocked(documents).mockClear();
+  process.env.RAG_EMBEDDING_MODEL = "ghp_model";
+  const fetchMock = jest.spyOn(global, "fetch");
+  const output = await (await ask(request({ question }))).text();
+  expect(output).toContain(expected);
+  expect(output).toContain('"type":"done"');
+  expect(output).not.toContain("ghp_private");
+  expect(documents).not.toHaveBeenCalled();
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(streamText).not.toHaveBeenCalled();
+});
+
+test("draft, publish, signed-in SSE, withdraw and delete", async () => {
   const id = await add("我擅长 React 和 TypeScript。");
   expect((await searchKnowledge("React")).hits).toEqual([]);
   expect((await action(id, "publish")).status).toBe(200);
   await add("React 私密资料");
-  const output = await (await ask(request({ question: "你擅长 React 吗？" }))).text();
+  const output = await authorAnswer(request({}), "你擅长 React 吗？", "", "ai").text();
   expect(output).toContain("TypeScript");
   expect(output).not.toContain("私密");
-  expect(output).toContain("公开资料摘录");
-  expect(streamText).not.toHaveBeenCalled();
+  expect(output).toContain('"type":"sources"');
   expect(output).toContain('"type":"done"');
   expect((await action(id, "hide", true)).status).toBe(200);
   expect((await searchKnowledge("React")).hits).toEqual([]);
@@ -66,7 +89,7 @@ test("draft, publish, public SSE, withdraw and delete", async () => {
 });
 test("no matching text skips generation and generation failure returns source", async () => {
   await action(await add("我喜欢摄影"), "publish");
-  expect(await (await ask(request({ question: "你有哪些项目？" }))).text()).toContain("没有找到");
+  expect(await authorAnswer(request({}), "你有哪些项目？", "", "ai").text()).toContain("没有找到");
   expect(streamText).not.toHaveBeenCalled();
   (streamText as jest.Mock).mockImplementationOnce(() => {
     throw new Error("provider error");
@@ -91,8 +114,8 @@ test("semantic retrieval maps shuffled embeddings and filters unrelated chunks",
     .mockResolvedValueOnce(Response.json({ data: [{ index: 0, embedding: [0, 3] }] }));
   await action(await add("项目".repeat(300) + "我爱打羽毛球"), "publish");
   const guest = await (await ask(request({ question: "羽毛球", mode: "ai" }))).text();
-  expect(guest).toContain('"mode":"keyword"');
-  expect(guest).toContain("我爱打羽毛球 [1]");
+  expect(guest).not.toContain('"type":"sources"');
+  expect(guest).not.toContain("我爱打羽毛球");
   expect(fetchMock).toHaveBeenCalledTimes(1);
   expect(streamText).not.toHaveBeenCalled();
   const result = await searchKnowledge("业余爱好");
@@ -110,7 +133,7 @@ test("rejects invalid content and preserves Unicode in long text", async () => {
 test("author name replies exclude unrelated matches and draft identity fields", async () => {
   await action(await add("项目要求实名认证，填写真实姓名。"), "publish");
   await add("真实姓名：ghp_private");
-  const output = await (await ask(request({ question: "你真名叫啥？" }))).text();
+  const output = await authorAnswer(request({}), "你真名叫啥？", "", "ai").text();
   expect(output).toContain("没有注明真名");
   expect(output).not.toContain("ghp_private");
   expect(streamText).not.toHaveBeenCalled();

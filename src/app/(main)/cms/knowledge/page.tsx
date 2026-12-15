@@ -53,7 +53,7 @@ export default function KnowledgePage() {
             个人知识库
           </h1>
           <p className="text-muted-foreground mt-2 text-sm">
-            {data ? (data.model ? "向量模型 · " + data.model : "本地关键词检索") : "读取配置中…"}
+            {data ? (data.model ? "向量模型 · " + data.model : "关键词检索") : "读取配置中…"}
           </p>
         </div>
         <Button asChild variant="outline">
@@ -76,7 +76,8 @@ export default function KnowledgePage() {
       >
         <h2 className="font-semibold">添加资料</h2>
         <p className="text-muted-foreground text-sm">
-          选择 UTF-8 文本文件，或直接粘贴正文。发布后，所有访客都能看到标题和匹配的原文。
+          选择 UTF-8 文本文件，或直接粘贴正文。资料保存到
+          Supabase。发布后，登录用户问作者时可查看匹配的原文。访客只会收到固定回复。
           {data?.model && "保存时正文将发送给向量模型。"}
         </p>
         <Input
@@ -131,7 +132,9 @@ export default function KnowledgePage() {
       <section className="space-y-3">
         <h2 className="font-semibold">资料列表</h2>
         {data?.documents.length === 0 && (
-          <p className="text-muted-foreground text-sm">还没有资料。保存草稿并发布后，就可以在访客页面试问了。</p>
+          <p className="text-muted-foreground text-sm">
+            还没有资料。保存草稿并发布后，就可以登录后选择「问作者」试问了。
+          </p>
         )}
         {data?.documents.map(({ id, title, count, published, current }) => (
           <div key={id} className="flex flex-wrap items-center gap-3 rounded-xl border p-4">

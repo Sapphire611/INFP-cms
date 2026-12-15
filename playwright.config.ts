@@ -35,7 +35,6 @@ export default defineConfig({
             SUPABASE_SERVICE_ROLE_KEY: "ghp_local_service",
             NEXT_PUBLIC_PASSWORD_SALT: "ghp_local",
             JWT_SECRET: randomUUID(),
-            RAG_DATA_DIR: ".next/playwright/knowledge",
             RAG_EMBEDDING_BASE_URL: "",
             DEEPSEEK_API_KEY: "",
           },

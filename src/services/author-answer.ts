@@ -8,6 +8,30 @@ import type { ChatStreamEvent } from "@/types/chat";
 
 type AnswerMode = "local" | "ai";
 
+// 访客固定文案来自 docs/sapphire611-rag.md，随代码部署。
+function guestReply(question: string) {
+  if (/工作经历|履历|工作经验/.test(question))
+    return [
+      "我在上海做全栈开发，有三段工作经历。",
+      "2025 年 7 月至今，在深视光拓开发工业缺陷复判软件，帮助操作员核对检测结果。",
+      "2023 年 9 月至 2025 年 5 月，在上海科络达开发车联网 OTA 升级平台。",
+      "2021 年 12 月至 2023 年 9 月，在上海金桥信息做 Node.js 后端，负责多租户 CMS 和智能会议预订系统。",
+    ].join("\n\n");
+  if (/教育背景|学历|大学|专业/.test(question))
+    return "我本科在上海杉达学院读计算机科学与技术，目前在东华大学攻读非全日制工程管理硕士（MEM）。";
+  if (/大图钉|bigImgPin/i.test(question))
+    return "我用 libvips 把大图切成多个清晰度层级的图块，按需加载。输入坐标就能跳到目标位置，再圈画标注。";
+  if (/Sapphire Studio|AI 工作站/i.test(question))
+    return "我用 Next.js、React、TypeScript 和 Supabase 开发了 Sapphire Studio，通过 Vercel AI SDK 接入 DeepSeek，用 SSE 流式返回回答。";
+  if (/技术栈|擅长|TypeScript|Node\.js/i.test(question))
+    return "我主要用 TypeScript 和 Node.js 做开发，Web 前端用 Vue 和 React，桌面应用用 Electron。";
+  if (/个人项目|哪些项目|作品/.test(question))
+    return "我做了两个个人项目。bigImgPin 是用 Rust 和 Tauri 开发的离线大图浏览与标注工具。Sapphire Studio 是带 CMS 后台的 AI 工作站。";
+  if (/你是谁|介绍.*自己/.test(question))
+    return "我是 Sapphire611，在上海做全栈开发，做过智能会议系统、车联网升级平台和工业缺陷复判软件。";
+  return "我暂时没有这方面的公开资料。你可以问问我的工作经历、个人项目、技术栈或教育背景。";
+}
+
 async function findAuthorInfo(
   question: string,
   previous: string,
@@ -15,7 +39,10 @@ async function findAuthorInfo(
 ): Promise<Awaited<ReturnType<typeof searchKnowledge>> | { reply: string }> {
   const name = authorNameQuestion(question);
   if (name === "display") return { reply: "你可以叫我 Sapphire611。" };
-  const result = await searchKnowledge(authorQuery(question, previous), mode === "local" ? "local" : "auto");
+  if (mode === "local") {
+    return { reply: name ? "你可以叫我 Sapphire611。我的公开资料里没有注明真名。" : guestReply(question) };
+  }
+  const result = await searchKnowledge(authorQuery(question, previous));
   if (!name) return result;
 
   // Only an explicit first-person statement or a labelled profile field can support a real name.
@@ -46,8 +73,6 @@ async function respond(
         content:
           mode === "empty" ? "这里还没有发布资料，请稍后再来。" : "公开资料里没有找到相关内容。可以换个关键词试试。",
       });
-    } else if (answerMode === "local") {
-      send({ type: "text", content: "公开资料摘录：\n\n" + hits[0].text + " [1]" });
     } else {
       await generateAnswer(request, question, previous, hits, send);
     }

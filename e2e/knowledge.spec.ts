@@ -1,25 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("anonymous visitors can ask and inspect a source @smoke", async ({ page }) => {
-  await page.route("**/api/ask", async (route) => {
-    const frames = [
-      { type: "sources", mode: "semantic", hits: [{ title: "ghp_profile", part: 1, text: "我喜欢打羽毛球。" }] },
-      { type: "text", content: "我的爱好" },
-      { type: "text", content: "是羽毛球。[1]" },
-      { type: "done" },
-    ];
-    await route.fulfill({
-      contentType: "text/event-stream",
-      body: frames.map((frame) => "data: " + JSON.stringify(frame) + "\n\n").join(""),
-    });
-  });
+test("anonymous visitors get fixed work history @smoke", async ({ page }) => {
   await page.goto("/ask");
   await expect(page).toHaveURL(/\/chat$/);
-  await page.getByLabel("你的问题").fill("业余爱好是什么？");
+  await page.getByLabel("你的问题").fill("你的工作经历有哪些？");
   await page.getByRole("button", { name: "提问", exact: true }).click();
-  await expect(page.getByText("我的爱好是羽毛球。[1]")).toBeVisible();
-  await page.getByText(/ghp_profile/).click();
-  await expect(page.getByText("我喜欢打羽毛球。")).toBeVisible();
+  await expect(page.getByText(/深视光拓/).first()).toBeVisible();
 });
 
 test("mobile visitors can switch intent without exposing private chat @smoke", async ({ page }) => {

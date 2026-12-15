@@ -26,7 +26,7 @@ async function manage(request?: Request) {
     }
     return Response.json(await listDocuments(), { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return Response.json({ error: "操作失败，请刷新列表并检查索引目录和向量模型配置。" }, { status: 500 });
+    return Response.json({ error: "操作失败，请刷新列表并检查Supabase 连接和向量模型配置。" }, { status: 500 });
   }
 }
 export function GET() {
