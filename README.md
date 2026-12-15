@@ -4,7 +4,7 @@
 
 ## 核心特性
 
-- **AI 智能对话** — DeepSeek 驱动，SSE 流式输出，支持联网搜索、天气查询、数学计算、时间查询等工具调用
+- **AI 智能对话** — DeepSeek 驱动，SSE 流式输出，支持联网搜索、网页阅读和深度调研
 - **Agent 系统** — 多 Agent 配置（Sapphire AI / 深度思考），独立的 system prompt 和工具开关
 - **对话管理** — 多轮对话持久化、对话摘要（20 条触发）、Markdown 渲染
 - **联网搜索** — Bing 主搜索 + DuckDuckGo 降级，零 API Key 依赖
@@ -96,9 +96,9 @@ src/
 │   └── jwt.ts                 # JWT 签发/验证、requireAuth()
 ├── middleware/                 # Auth 中间件
 ├── navigation/                # 侧边栏 & 搜索导航配置
+├── tools/index.ts             # AI 工具注册（搜索、网页阅读、调研）
 ├── services/
 │   ├── chatService.ts         # streamText() + SSE + 消息持久化
-│   ├── chatTools.ts           # AI 工具定义（搜索/天气/时间/计算）
 │   ├── messageService.ts      # 消息 CRUD
 │   ├── conversationService.ts # 对话 CRUD
 │   ├── summaryService.ts      # 对话摘要（20 条触发）
@@ -131,9 +131,8 @@ src/
 | 工具 | 数据源 | 说明 |
 |------|--------|------|
 | `webSearch` | Bing → DuckDuckGo 降级 | 联网搜索，零 API Key |
-| `getWeather` | wttr.in | 全球天气查询 |
-| `getCurrentTime` | Intl.DateTimeFormat | 支持时区 |
-| `calculate` | 沙箱 `new Function()` | 安全数学计算 |
+| `fetchWebPage` | 指定网页 | 提取网页正文 |
+| `research` | 搜索结果与网页正文 | 深度调研 |
 
 ### Agent
 

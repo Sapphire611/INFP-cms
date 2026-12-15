@@ -17,9 +17,8 @@
 │                   │  DeepSeek / 智谱 GLM（OpenAI 兼容）  │
 │                   │  未配置时回退 DEEPSEEK_* 环境变量    │
 ├─────────────────────────────────────────────────────────┤
-│  Tools            │  getWeather   → wttr.in             │
-│                   │  getCurrentTime → Intl.DateTimeFormat│
-│                   │  calculate    → sandboxed new Function│
+│  Tools            │  research     → 搜索并读取正文        │
+│                   │  fetchWebPage → 提取网页正文          │
 │                   │  webSearch    → Bing/DDG（按环境选）  │
 ├─────────────────────────────────────────────────────────┤
 │  Agent System     │  config/agents.ts                   │
@@ -141,7 +140,7 @@ src/
 │   └── chat/
 │       ├── chat-store.ts      # Zustand vanilla store (SSE consumption, API persistence)
 │       └── chat-provider.tsx   # React context provider
-├── tools/                     # AI 工具实现（webSearch / calculate / getWeather ...）
+├── tools/                     # AI 工具实现（webSearch / fetchWebPage / research）
 └── types/
     ├── ai-provider.ts         # AiProvider、平台预设、密钥打码
     └── chat/
@@ -176,9 +175,7 @@ Every tool returns `ToolResult<T>` (`src/tools/types.ts`) — `metadata { source
 
 | Tool | Source | Auth Required | Description |
 |------|--------|---------------|-------------|
-| `getWeather` | [wttr.in](https://wttr.in) | No | Free weather API, returns JSON (`?format=j1`). 8s timeout. `confidence: 0.92` |
-| `getCurrentTime` | `Intl.DateTimeFormat` | No | Built-in JS. Supports timezone parameter, defaults to `Asia/Shanghai`. `confidence: 0.99` |
-| `calculate` | Sandboxed `new Function()` | No | Math expression evaluator. Allowlist of Math functions (`sin`, `sqrt`, `log`, etc.). No global access. `confidence: 0.99` |
+| `research` | Search and page text | No | Combines search and page extraction. |
 | `webSearch` | Bing / DuckDuckGo | No | **Primary source is always Bing**; DuckDuckGo is the fallback. It was environment-dependent (dev → Bing, prod → DDG) until 2026-09-16, when a live check showed DDG serves an anti-bot challenge page (HTTP 202, 0 results) to datacenter/VPN IPs — so production degraded to Bing on *every* search, pinning `confidence` at 0.75 and firing reflection every round. cheerio parses the HTML, 8s timeout. `confidence` varies: primary ≥3 results 0.85 / <3 → 0.7; degraded ≥3 → 0.75 / <3 → 0.6 |
 | `fetchWebPage` | Any URL | No | cheerio strips scripts/nav and extracts body text. `confidence: 0.85` |
 
@@ -435,7 +432,7 @@ Key actions:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anonymous key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes (admin ops) | Supabase service role key — bypasses RLS |
 
-**Note:** The AI tools (weather, search, time, calculate, fetchWebPage) require **no API keys** — they use free services (wttr.in, Bing/DuckDuckGo) or built-in JS APIs.
+**Note:** webSearch, fetchWebPage and research require no additional API keys.
 
 ## Important Files
 

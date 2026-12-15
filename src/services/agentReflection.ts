@@ -19,8 +19,6 @@ import type { ToolCallRecord } from "@/types/chat";
  * 低于这个值的工具结果视为不可靠。
  *
  * 0.8 这条线对应各工具取值表里的**主源 / 降级**分界：
- *   calculate、getCurrentTime  0.99
- *   getWeather                 0.92
  *   fetchWebPage               0.85
  *   webSearch  主源、结果充足    0.85   ← 这条线之上：主源成功
  *   ─────────────────────── 0.8 ───────────────────────

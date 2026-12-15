@@ -1,6 +1,6 @@
 /**
  * Chat service - integrates with DeepSeek via Vercel AI SDK v7
- * Supports streaming responses with tool calling (weather, time, calculate, etc.)
+ * Supports streaming responses with web search, page reading and research.
  * Persists messages to Supabase (no localStorage dependency)
  */
 
@@ -403,7 +403,7 @@ async function generateAndSaveTitle(
         "根据用户提问生成对话标题（5-15字）。直接输出标题，不加引号或前缀。",
         "",
         "示例：",
-        '"今天天气怎么样" → 天气查询',
+        '"帮我调研开源模型" → 开源模型调研',
         '"Python如何读取CSV文件" → Python读取CSV',
         '"帮我算一下投资收益" → 投资收益计算',
         '"最近AI行业有什么新闻" → AI行业动态',
