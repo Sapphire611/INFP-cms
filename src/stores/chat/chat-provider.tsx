@@ -5,27 +5,24 @@
 "use client";
 
 import { createContext, useContext, useRef, type ReactNode } from "react";
+
 import { type StoreApi, useStore } from "zustand";
+
 import { createChatStore, type ChatState } from "./chat-store";
 
 const ChatContext = createContext<StoreApi<ChatState> | null>(null);
 
 interface ChatProviderProps {
+  guest?: boolean;
   children: ReactNode;
 }
 
-export function ChatProvider({ children }: ChatProviderProps) {
+export function ChatProvider({ children, guest = false }: ChatProviderProps) {
   const storeRef = useRef<StoreApi<ChatState> | null>(null);
 
-  if (!storeRef.current) {
-    storeRef.current = createChatStore();
-  }
+  storeRef.current ??= createChatStore({ guest });
 
-  return (
-    <ChatContext.Provider value={storeRef.current}>
-      {children}
-    </ChatContext.Provider>
-  );
+  return <ChatContext.Provider value={storeRef.current}>{children}</ChatContext.Provider>;
 }
 
 /**
