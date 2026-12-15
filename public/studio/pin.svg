@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200">
+  <defs>
+    <linearGradient id="panel" x2=".6" y2="1">
+      <stop stop-color="#235d67"/><stop offset="1" stop-color="#052834"/>
+    </linearGradient>
+    <path id="part" d="M5 3H31L39 11V46Q39 49 36 49H5Z"/>
+    <pattern id="pcs" patternUnits="userSpaceOnUse" x="14" y="22" width="44" height="52">
+      <use href="#part" fill="#0b4149" stroke="#61c2b2" stroke-width="1.6"/>
+      <path d="M11 11h15v11h-7v8h13v10M11 19v20h11" stroke="#529c98" stroke-width="2" fill="none"/>
+      <g fill="#e9bc74"><circle cx="11" cy="11" r="2.5"/><circle cx="32" cy="40" r="2.5"/><circle cx="22" cy="39" r="2.5"/></g>
+    </pattern>
+    <g id="fiducial" fill="#d9efe8">
+      <circle r="3.4"/><circle r="1.6" fill="#083d49"/>
+    </g>
+  </defs>
+  <rect width="160" height="200" fill="url(#panel)"/>
+  <rect x="7" y="11" width="146" height="178" rx="6" stroke="#69958a" stroke-width="1.5" fill="none"/>
+  <rect x="14" y="22" width="132" height="156" fill="url(#pcs)"/>
+  <use href="#fiducial" x="14" y="18"/><use href="#fiducial" x="146" y="18"/>
+  <use href="#fiducial" x="14" y="182"/><use href="#fiducial" x="146" y="182"/>
+  <path d="M80 11V67M80 133V189M7 100H51M109 100H153" stroke="#9fffee" stroke-width="2" stroke-dasharray="5 4"/>
+  <use href="#part" x="58" y="74" fill="#ffba32" fill-opacity=".88" stroke="#ffe79c" stroke-width="2"/>
+  <path d="M53 88V69H70M90 69H107V88M107 112V131H90M70 131H53V112" fill="none" stroke="#f3fff9" stroke-width="5" stroke-linecap="square"/>
+  <path d="M80 87V113M68 100H92" stroke="#14333b" stroke-width="4"/>
+</svg>

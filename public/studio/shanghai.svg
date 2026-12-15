@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#514dc1"/><stop offset=".32" stop-color="#fa87a2"/><stop offset=".67" stop-color="#ffdb89"/><stop offset=".68" stop-color="#dd7588"/><stop offset="1" stop-color="#2d246b"/></linearGradient>
+  <pattern id="lights" width="7" height="9" patternUnits="userSpaceOnUse"><path d="M1 1h3M3 5h2" stroke="#ffbb86" stroke-width="1.5"/></pattern>
+  <linearGradient id="glass"><stop stop-color="#352161"/><stop offset=".6" stop-color="#a54a94"/><stop offset="1" stop-color="#33235f"/></linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h160v200H0z"/>
+ <circle cx="56" cy="85" r="31" fill="#fff4bb"/>
+ <path d="M0 109h22V97h9v25h34V96h9V83h9v27h14V76h27v38h16V96h20v40H0" fill="#ad507b"/>
+ <path d="M85 136L94 65Q98 50 93 24l13-4q13 13 8 48l-1 68M126 136V51l18-5 7 90" fill="url(#glass)"/>
+ <path d="M130 55l10-2-3 11h-4z" fill="#ff9295"/>
+ <path d="M48 21v107M30 136l18-43 18 43M43 125l5-70 5 70" fill="none" stroke="#392456" stroke-width="3"/>
+ <g fill="#402660"><circle cx="48" cy="99" r="15"/><circle cx="48" cy="55" r="9"/><circle cx="48" cy="34" r="4"/></g>
+ <path d="M36 94q10-12 23-2M41 53q6-7 13-2" fill="none" stroke="#f47e8d" stroke-width="2"/>
+ <path id="blocks" fill="#20194d" d="M0 112h18v12h13v8h32v-20h15V99h12v18h21V97h12v22h37v20H0"/>
+ <use href="#blocks" fill="url(#lights)" style="fill:url(#lights)" opacity=".65"/>
+ <path d="M6 143h60m-45 6h15m-8 5h32m-20 7h21m-26 8h18m-2 7h10m-23 10h19m47-41h32m-21 6h16m-5 7h27" stroke="#ffc099" stroke-width="2"/>
+ <text x="12" y="190" font-family="sans-serif" font-size="10" letter-spacing="3" fill="white">SHANGHAI</text>
+</svg>
