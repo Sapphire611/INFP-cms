@@ -21,4 +21,4 @@
 
 - 单元测试运行 `npm run test:jest`。按文件验证可用 `npm run test:jest -- --coverage=false --runInBand --runTestsByPath src/__tests__/lib/fetch-with-timeout.test.ts`。
 - 前端关键流程运行 `npm run test:playwright:smoke`。提交前按项目约定运行 `npm run test:all`，使用测试环境和带 `ghp_` 前缀的测试数据。
-- 用 `npx eslint <文件路径>` 和 `npx prettier --check <文件路径>` 检查有改动的源码。涉及路由或构建配置时运行 `npm run build`。
+- 用 `npx eslint <文件路径>` 和 `npx prettier --check <文件路径>` 检查有改动的源码。每次完成工作后都运行一次 `npm run build`，检查类型和静态生成错误。修复后重新构建，并在交付时说明构建结果。

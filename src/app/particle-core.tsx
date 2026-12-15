@@ -17,7 +17,7 @@ export default function ParticleCore() {
     let focusX = 0,
       focusY = 0;
     const dust = Array.from({ length: 160 }, () => [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random()]);
-    function draw(time: number) {
+    const draw = (time: number) => {
       const t = motion.matches ? 0 : time / 1000;
       const w = canvas.width,
         h = canvas.height;
@@ -63,7 +63,7 @@ export default function ParticleCore() {
       }
       ctx.resetTransform();
       if (!motion.matches && !document.hidden) frame = requestAnimationFrame(draw);
-    }
+    };
     function restart() {
       cancelAnimationFrame(frame);
       const ratio = Math.min(devicePixelRatio, 2);
