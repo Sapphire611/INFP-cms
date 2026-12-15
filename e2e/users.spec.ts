@@ -1,24 +1,15 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Users Management", () => {
-  test.beforeEach(async ({ page, context }) => {
-    await page.goto("/cms/login");
-    await page.waitForSelector("input#email");
-    await page.fill("input#email", "admin@test.com");
-    await page.fill("input#password", "Rabbit611");
-    await page.click('button[type="submit"]');
-    // Login form does router.push("/") — wait for URL to leave the login page
-    await page.waitForURL((url) => !url.pathname.startsWith("/cms/login"), { timeout: 30000 });
+import { login, email } from "./login";
 
-    await context.addCookies([
-      { name: "sidebar_state", value: "true", domain: "localhost", path: "/", sameSite: "Strict" as const },
-    ]);
-  });
+test.describe("Users Management", () => {
+  test.beforeEach(login);
 
   test("users page loads with data table @smoke", async ({ page }) => {
     await page.goto("/cms/users");
     await expect(page).toHaveURL(/cms\/users/, { timeout: 10000 });
-    await expect(page.locator("table")).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("table")).toBeVisible({ timeout: 10000 });
+    if (!process.env.PLAYWRIGHT_BASE_URL) await expect(page.getByRole("table")).toContainText(email);
   });
 
   test("page title is shown", async ({ page }) => {

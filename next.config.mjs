@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(process.env.PLAYWRIGHT_LOCAL === "1" && { distDir: ".next/playwright" }),
   devIndicators: { position: "bottom-right" },
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",

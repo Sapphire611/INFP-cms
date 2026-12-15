@@ -204,6 +204,16 @@ npm run test:playwright:e2e    # 完整 E2E 测试
 npm run test:all            # 全部测试
 ```
 
+### 本地 Playwright 测试
+
+运行 `npx playwright test --ui` 或 `npm run test:playwright:e2e`。默认自动启动独立的 Next.js
+测试站点（`http://127.0.0.1:3100`）和只读的 Supabase 模拟服务（端口 3101），可与 3000 端口的开发站点同时运行。
+无需安装本地数据库。测试站点运行时可在 `/cms/login` 使用 `e2e/account.json` 中的虚构账号。
+表单、密码校验、JWT 和后台路由使用应用原有逻辑。模拟服务只提供测试所需的读取数据，不验证远端 Supabase Auth。
+
+如需测试已启动的其他站点，显式设置 `PLAYWRIGHT_BASE_URL`。这会跳过两个本地服务。
+需要登录的用例还须设置 `PLAYWRIGHT_EMAIL` 和 `PLAYWRIGHT_PASSWORD`，请使用专用测试账号。
+
 ## 部署
 
 部署在 Vercel，需配置环境变量：

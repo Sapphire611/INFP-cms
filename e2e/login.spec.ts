@@ -1,5 +1,15 @@
 import { test, expect } from "@playwright/test";
 
+import account from "./account.json";
+
+test("local CMS rejects an incorrect password", async ({ request }) => {
+  test.skip(Boolean(process.env.PLAYWRIGHT_BASE_URL), "Only exercise the local fixture");
+  const result = await request.post("/api/auth/login", {
+    data: { email: account.email, password: "0".repeat(64) },
+  });
+  expect(result.status()).toBe(401);
+});
+
 test.describe("Login Page", () => {
   test("shows login form @smoke", async ({ page }) => {
     await page.goto("/login");
