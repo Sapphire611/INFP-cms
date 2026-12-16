@@ -1,19 +1,16 @@
-# Sapphire Studio — AI 工作站
+# Sapphire Studio — AI 工作站与 CMS 后台
 
-基于 Next.js 16、Supabase 和 Shadcn UI 构建的 AI 工作站，集成了 CMS 用户管理、微信用户管理、RBAC 权限控制、AI 智能对话（DeepSeek + 流式输出）、数据分析看板和 Three.js 可视化。
+基于 Next.js 16、React 19、Supabase（PostgreSQL + `pgvector`）和 Shadcn UI 构建的 AI 工作站，集成了流式 AI 智能对话、个人知识库 `pgvector` 语义检索问答、CMS 模型平台管理、用户与微信用户管理、细粒度 RBAC 权限控制及数据分析看板。
 
 ## 核心特性
 
-- **AI 智能对话** — DeepSeek 驱动，SSE 流式输出，支持联网搜索、网页阅读和深度调研
-- **Agent 系统** — 多 Agent 配置（Sapphire AI / 深度思考），独立的 system prompt 和工具开关
-- **对话管理** — 多轮对话持久化、对话摘要（20 条触发）、Markdown 渲染
-- **联网搜索** — Bing 主搜索 + DuckDuckGo 降级，零 API Key 依赖
-- **混合认证** — 自定义 JWT + bcrypt，支持 CMS 用户和微信小程序用户
-- **RBAC 权限控制** — 基于 `module:action` 的细粒度权限管理
-- **数据可视化** — 仪表盘统计、用户增长图表（Recharts）
-- **现代 UI** — Shadcn UI + Radix UI + Tailwind CSS v4 + 多主题预设
-- **Three.js Demo** — BGA/IC/PCB 板渲染等 R3F 可视化案例
-- **响应式设计** — 移动端优化
+- **双通道 AI 对话** — 自动识别或手动切换「通用 AI」与「问作者」；SSE 流式输出，支持多轮对话持久化与满 20 条自动摘要
+- **手写 ReAct 循环与反思** — 自控多步工具调用循环（上限 12 轮兜底），基于工具置信度做零额外 LLM 开销的结果自检
+- **免 Key 联网深度调研** — Bing 主源 + DuckDuckGo 降级搜索、`cheerio` 网页正文提取、`research` 并行多页抓取汇总
+- **个人知识库 RAG（`pgvector` 1024 维）** — `/cms/knowledge` 可视化配置百炼 / 硅基流动 / 智谱 / OpenAI 向量模型，Markdown 标题段落切分、HNSW 余弦索引、`match_knowledge_chunks` RPC 检索与存量文档一键重建向量；访客走固定回复零开销隔离
+- **多平台模型管理** — `/cms/models` 动态切换启用中的聊天模型平台（DeepSeek / 智谱 GLM），密钥服务端存储、接口脱敏返回，支持一键连通性测试与环境变量回退
+- **混合认证与 RBAC 权限** — 前端 SHA-256 预哈希 + 服务端 bcrypt + HttpOnly JWT Cookie；超级管理员（`user_type = 'admin'`）与基于 `module:action` 角色并集的细粒度权限隔离
+- **现代交互界面** — Tailwind CSS v4 + Shadcn UI + 明暗/多主题切换 + Three.js 首页交互粒子波 + 移动端响应式适配
 
 ## 快速开始
 
@@ -25,25 +22,33 @@ npm install
 
 ### 2. 配置环境变量
 
-创建 `.env` 文件（参考 `.env.example`）：
+复制 `.env.example` 为 `.env` 并填写基础配置：
 
 ```env
-# DeepSeek AI
-DEEPSEEK_API_KEY=your_deepseek_api_key
-# DEEPSEEK_BASE_URL=https://api.deepseek.com/v1  # 可选，默认值
+# Supabase（必填）
+NEXT_PUBLIC_SUPABASE_URL="your-supabase-project-url"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
 
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+# 认证与密码盐值（必填）
+JWT_SECRET="your-jwt-secret"
+NEXT_PUBLIC_PASSWORD_SALT="your-strong-random-salt"
 
-# JWT
-JWT_SECRET=your_jwt_secret
+# 聊天模型兜底配置（可选，优先使用 /cms/models 中启用的平台）
+DEEPSEEK_API_KEY="your-deepseek-api-key"
+DEEPSEEK_BASE_URL="https://api.deepseek.com/v1"
+
+# 个人知识库 1024 维向量兜底配置（可选，优先使用 /cms/knowledge 中启用的配置）
+# RAG_EMBEDDING_BASE_URL="https://dashscope.aliyuncs.com/compatible-mode/v1"
+# RAG_EMBEDDING_MODEL="text-embedding-v3"
+# RAG_EMBEDDING_API_KEY=""
+# RAG_MIN_SCORE="0.4"
 ```
 
 ### 3. 初始化数据库
 
-在 Supabase Dashboard 中执行 `supabase-setup.sql` 创建表结构和测试用户。
+- **全新安装**：在 Supabase SQL Editor 中执行 `supabase/init.sql`。
+- **存量升级**：按文件名日期顺序执行 `supabase/migrations/` 下的增量 SQL 脚本（个人知识库详情参见 `docs/personal-rag.md`）。
 
 ### 4. 启动开发服务器
 
@@ -51,189 +56,141 @@ JWT_SECRET=your_jwt_secret
 npm run dev
 ```
 
-访问 `http://localhost:3000`，使用测试账户登录。
+默认访问 `http://localhost:3000`。
 
 ## 项目结构
 
-```
+```text
 src/
 ├── app/
 │   ├── api/
-│   │   ├── auth/              # 认证接口
+│   │   ├── ai-providers/      # 聊天模型平台 CRUD 与连通性测试（仅超管）
+│   │   ├── ask/               # 访客「问作者」公开端点（固定回复 + 速率限制）
+│   │   ├── auth/              # CMS 登录/登出 + 微信用户登录/绑定
+│   │   ├── chat/              # 登录用户对话 SSE 接口 + 会话/消息 CRUD
+│   │   ├── dashboard/         # 仪表盘统计数据接口
+│   │   ├── health/            # 健康检查 (/api/health)
+│   │   ├── knowledge/         # 知识库文档管理、一键重建向量 + embedding/ 配置测活（仅超管）
+│   │   ├── permissions/       # 权限列表
+│   │   ├── roles/             # 角色管理
 │   │   ├── users/             # CMS 用户管理
-│   │   ├── wechat/            # 微信接口
-│   │   ├── wechat-users/      # 微信用户管理
-│   │   ├── chat/              # AI 对话 SSE 流式接口
-│   │   │   ├── route.ts       # POST /api/chat — SSE stream
-│   │   │   └── conversations/ # 对话 & 消息 CRUD
-│   │   ├── dashboard/         # 仪表盘统计
-│   │   ├── permissions/       # 权限管理
-│   │   └── roles/             # 角色管理
-│   ├── (main)/dashboard/      # CMS 后台页面（受保护路由）
-│   ├── chat/                  # AI 对话界面 (/chat)
-│   ├── mbti/                  # MBTI 页面
-│   └── cms/                   # CMS 入口
+│   │   └── wechat-users/      # 微信用户管理
+│   ├── (main)/cms/            # 受保护的 CMS 后台（dashboard / users / wechat-users / roles / models / knowledge）
+│   ├── chat/                  # AI 对话工作站 (/chat)
+│   └── mbti/                  # MBTI 页面
 ├── components/
-│   ├── ui/                    # Shadcn UI 组件
-│   ├── data-table/            # 可复用数据表格
-│   ├── chat/                  # 对话组件
-│   │   ├── chat-main.tsx      # 消息列表 + 输入
-│   │   ├── chat-sidebar.tsx   # Agent 选择 + 对话列表
-│   │   ├── chat-input.tsx     # 输入框 + 发送
-│   │   ├── chat-message.tsx   # 单条消息渲染
-│   │   └── conversation-item.tsx
-│   └── sidebar/               # 侧边栏 & 导航
+│   ├── chat/                  # 消息列表、输入框、多轮工具 Trace 与知识库引用卡片
+│   ├── data-table/            # TanStack Table 可复用数据表格
+│   ├── sidebar/               # 后台侧边栏与主题控制
+│   └── ui/                    # Shadcn UI 组件
 ├── config/
-│   ├── agents.ts              # Agent 配置（system prompt + 工具开关）
-│   └── app-config.ts          # 应用名称、版本
-├── hooks/                     # 自定义 Hooks
+│   ├── agents.ts              # Agent 配置（Sapphire AI / 深度思考）
+│   └── app-config.ts          # 站点配置
 ├── lib/
-│   ├── ai-client.ts           # DeepSeek 客户端（createOpenAI 封装）
-│   ├── supabase-client.ts     # 浏览器 Supabase
-│   ├── supabase-server.ts     # 服务端 Supabase
-│   ├── supabase-admin.ts      # 绕过 RLS 的管理员客户端
-│   ├── auth.ts                # bcrypt 密码工具
-│   └── jwt.ts                 # JWT 签发/验证、requireAuth()
-├── middleware/                 # Auth 中间件
-├── navigation/                # 侧边栏 & 搜索导航配置
-├── tools/index.ts             # AI 工具注册（搜索、网页阅读、调研）
+│   ├── ai-client.ts           # OpenAI 兼容模型客户端工厂
+│   ├── ai-config.ts           # 环境变量模型兜底配置
+│   ├── chat-intent.ts         # 问作者 / 通用 AI 意图识别
+│   ├── supabase-admin.ts      # 绕过 RLS 的服务端管理员客户端
+│   ├── auth.ts / crypto.ts    # SHA-256 + bcrypt 密码工具
+│   └── jwt.ts                 # JWT 签发校验与 requireAuth()
+├── middleware/auth-middleware.ts # 路由级鉴权与超管专属路由拦截
+├── navigation/                # 侧边栏菜单配置
 ├── services/
-│   ├── chatService.ts         # streamText() + SSE + 消息持久化
-│   ├── messageService.ts      # 消息 CRUD
-│   ├── conversationService.ts # 对话 CRUD
-│   ├── summaryService.ts      # 对话摘要（20 条触发）
-│   ├── userService.ts         # CMS 用户 CRUD
-│   ├── wechatUserService.ts   # 微信用户操作
-│   └── permissionService.ts   # 权限服务
+│   ├── chatService.ts         # 手写 ReAct 循环 + SSE + 消息落库 + 自动标题
+│   ├── agentReflection.ts     # 工具结果置信度反思
+│   ├── aiProviderService.ts   # 聊天模型平台 CRUD 与运行时解析
+│   ├── embeddingConfigService.ts # 1024 维 Embedding 配置与 DB/ENV 优先级解析
+│   ├── knowledge.ts           # Markdown 切分、1024 维向量请求、一键重建与混合检索
+│   ├── knowledge-storage.ts   # 知识库分片存储与 match_knowledge_chunks RPC
+│   ├── author-answer.ts       # 问作者流式回答生成与访客固定回复
+│   ├── conversationService.ts / messageService.ts / summaryService.ts
+│   └── userService.ts / wechatUserService.ts / permissionService.ts
 ├── stores/
-│   ├── chat/                  # Zustand 对话状态（SSE 消费 + 持久化）
-│   └── preferences/           # 用户偏好（主题等）
-└── types/
-    └── chat/                  # 对话类型定义（Message, SSE 事件等）
+│   ├── chat/                  # Zustand 对话状态与 SSE 流消费器 (stream.ts)
+│   └── preferences/           # 界面主题偏好
+├── tools/                     # AI 工具集（webSearch / fetchWebPage / research 等）
+└── types/                     # 全局与模块类型定义
 ```
 
-## AI 对话系统
+## AI 对话与知识库检索
 
-### 架构
+### 双通道流程
 
-```
+```text
 浏览器 (chat-store.ts)
-  │  POST /api/chat (SSE)
-  ▼
-服务端 (chatService.ts)
-  ├─ streamText({ model: deepseek-v4-flash, tools })
-  ├─ SSE 事件流: text → tool-call → tool-result → done
-  └─ 后处理: 保存消息 → 更新时间戳 → 触发摘要检查
+  ├─ 未登录访客 ──► POST /api/ask ──► 固定回复文案（零 DB / 零向量 / 零 LLM 调用）
+  │
+  └─ 登录用户 ────► POST /api/chat (SSE)
+                      ├─ 问作者 (authorAnswer)
+                      │    ├─ Embedding 1024 维向量化 ──► Supabase RPC: match_knowledge_chunks (HNSW)
+                      │    ├─ 未配置或未同步时自动回退关键词重合度检索
+                      │    └─ 推送 sources 原文片段 + streamText 生成带 [1] 引用回答
+                      │
+                      └─ 通用 AI (chatService)
+                           ├─ 手写 ReAct 循环：streamText + 工具调用 + agentReflection 自检
+                           ├─ SSE 事件流：text → tool-call → tool-result → reflection → done
+                           └─ 后处理：保存消息与 trace → 自动标题 → 满 20 条触发历史摘要
 ```
 
-### 工具
+### 已挂载联网工具
 
 | 工具 | 数据源 | 说明 |
-|------|--------|------|
-| `webSearch` | Bing → DuckDuckGo 降级 | 联网搜索，零 API Key |
-| `fetchWebPage` | 指定网页 | 提取网页正文 |
-| `research` | 搜索结果与网页正文 | 深度调研 |
-
-### Agent
-
-| Agent | 模型 | 特点 |
-|-------|------|------|
-| Sapphire AI | deepseek-v4-flash | 专业精准，始终联网，结构化输出 |
-| 深度思考 | deepseek-v4-pro | 逐步推理，深度分析，展示思考过程 |
+| --- | --- | --- |
+| `webSearch` | Bing 主源 → DuckDuckGo 降级 | 免 API Key 联网搜索 |
+| `fetchWebPage` | 任意公开网页 | `cheerio` 去噪提取网页正文 |
+| `research` | 搜索 + 并行正文抓取 | 一次搜索并并发提取前 3 篇正文汇总 |
 
 ### SSE 事件类型
 
 | 事件 | 方向 | 说明 |
-|------|------|------|
+| --- | --- | --- |
+| `sources` | Server → Client | 问作者命中的知识库片段与检索模式（`semantic` / `keyword`） |
 | `text` | Server → Client | 流式文本增量 |
-| `tool-call` | Server → Client | 工具调用开始 |
-| `tool-result` | Server → Client | 工具调用结果 |
+| `tool-call` | Server → Client | 工具调用开始（含轮次 `step` 与思考 `thought`） |
+| `tool-result` | Server → Client | 工具执行结果（含 `confidence` 与耗时 `latencyMs`） |
 | `tool-error` | Server → Client | 工具调用失败 |
-| `done` | Server → Client | 流结束 |
-| `error` | 双向 | 错误信息 |
-
-## 认证与权限
-
-### 认证系统
-
-- **CMS 用户**: 自定义 JWT + bcrypt 密码加密（强度 10）
-- **微信用户**: openid/unionid 认证
-- **会话管理**: HttpOnly Cookie + SameSite=Strict
-- **路由保护**: 中间件自动保护 `/dashboard` 路由
-
-### RBAC 权限控制
-
-```tsx
-const { hasPermission } = usePermissions();
-const canCreate = hasPermission("users", "create");
-```
-
-权限格式：`module:action`（如 `users:create`、`wechat-users:delete`）。`admin` 类型自动拥有所有权限。
+| `reflection` | Server → Client | 工具结果低置信度或报错时的自检提示 |
+| `done` / `error` | Server → Client | 流正常结束 / 异常信息 |
 
 ## 技术栈
 
 | 类别 | 技术 |
-|------|------|
-| 框架 | Next.js 16 (App Router + Turbopack) |
+| --- | --- |
+| 框架 | Next.js 16 (App Router + Turbopack) + React 19 |
 | 语言 | TypeScript 5.7 |
-| 数据库 | Supabase (PostgreSQL) |
+| 数据库与向量 | Supabase (PostgreSQL + `pgvector` 1024 维 HNSW 索引) |
 | UI | Shadcn UI + Radix UI + Tailwind CSS v4 |
 | AI SDK | Vercel AI SDK v7 (`ai` + `@ai-sdk/openai`) |
-| AI 模型 | DeepSeek (deepseek-v4-flash / deepseek-v4-pro) |
-| 认证 | 自定义 JWT + bcrypt |
 | 状态管理 | Zustand v5 + TanStack React Query v5 |
-| 表单 | React Hook Form + Zod |
-| 图表 | Recharts |
-| Markdown | react-markdown + remark-gfm + rehype-highlight |
-| 3D 渲染 | React Three Fiber + Three.js |
+| 表单与校验 | React Hook Form + Zod |
+| 图表与 3D | Recharts + React Three Fiber / Three.js |
 | 测试 | Jest + Playwright |
-| 部署 | Vercel |
 
 ## 可用脚本
 
 ```bash
-npm run dev                 # 启动开发服务器 (Turbopack)
-npm run build               # 构建生产版本
-npm run start               # 启动生产服务器
-npm run lint                # 运行 ESLint
-npm run format              # 格式化代码 (Prettier)
-npm run format:check        # 检查代码格式
-npm run test:jest           # 后端单元/集成测试
-npm run test:playwright:smoke  # 前端冒烟测试
-npm run test:playwright:e2e    # 完整 E2E 测试
-npm run test:all            # 全部测试
+npm run dev                    # 启动开发服务器 (http://localhost:3000)
+npm run build                  # 构建生产版本（交付前必跑）
+npm run start                  # 启动生产服务器
+npm run lint                   # 运行 ESLint
+npm run format                 # 格式化代码 (Prettier)
+npm run format:check           # 检查代码格式
+npm run test:jest              # 运行 Jest 单元与接口测试
+npm run test:playwright:smoke  # 运行 Playwright 前端冒烟测试 (@smoke)
+npm run test:playwright:e2e    # 运行完整 Playwright E2E 测试
+npm run test:all               # 运行全部测试（提交前必跑）
 ```
 
-### 本地 Playwright 测试
+### 本地 Playwright 测试说明
 
-运行 `npx playwright test --ui` 或 `npm run test:playwright:e2e`。默认自动启动独立的 Next.js
-测试站点（`http://127.0.0.1:3100`）和只读的 Supabase 模拟服务（端口 3101），可与 3000 端口的开发站点同时运行。
-无需安装本地数据库。测试站点运行时可在 `/cms/login` 使用 `e2e/account.json` 中的虚构账号。
-表单、密码校验、JWT 和后台路由使用应用原有逻辑。模拟服务只提供测试所需的读取数据，不验证远端 Supabase Auth。
-
-如需测试已启动的其他站点，显式设置 `PLAYWRIGHT_BASE_URL`。这会跳过两个本地服务。
-需要登录的用例还须设置 `PLAYWRIGHT_EMAIL` 和 `PLAYWRIGHT_PASSWORD`，请使用专用测试账号。
-
-## 部署
-
-部署在 Vercel，需配置环境变量：
-
-- `DEEPSEEK_API_KEY` — DeepSeek API 密钥
-- `JWT_SECRET` — JWT 签名密钥
-- `NEXT_PUBLIC_SUPABASE_URL` — Supabase 项目 URL
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase 匿名密钥
-- `SUPABASE_SERVICE_ROLE_KEY` — Supabase 服务角色密钥
-
-健康检查端点：`/api/health`
+运行 `npx playwright test --ui` 或 `npm run test:playwright:e2e` 时，默认自动启动独立的测试站点（`http://127.0.0.1:3100`）与只读 Supabase 模拟服务（端口 `3101`），可与 `3000` 端口的开发服务器并行运行，无需本地安装数据库。如需针对外部已启动站点测试，可显式设置 `PLAYWRIGHT_BASE_URL`。
 
 ## 开发规范
 
-1. **数据库操作** — 始终通过 `services/` 层，不直接调用 Supabase
-2. **权限控制** — 前端用 `usePermissions`，后端 API 必须同步验证
-3. **新增工具** — 在 `src/services/chatTools.ts` 定义，在 `src/config/agents.ts` 更新 system prompt
-4. **新增 Agent** — 在 `src/config/agents.ts` 添加配置，侧边栏自动出现
-5. **代码风格** — 遵循 ESLint + Prettier 配置
-6. **测试** — 新功能必须包含测试，`npm run test:all` 全部通过再提交
+1. **数据库与密钥安全** — 服务端管理操作统一走 `services/` 层；`supabaseAdmin` 仅限服务端使用，所有平台密钥返回前端前必须脱敏，严禁写入源码、日志或测试快照。
+2. **权限控制** — `/cms/models` 与 `/cms/knowledge` 仅限超级管理员（`user_type = 'admin'`）；修改用户或角色权限时须同时覆盖允许与拒绝测试。
+3. **新增工具 / Agent** — 工具在 `src/tools/` 下按目录定义并导出至 `src/tools/index.ts`；Agent 在 `src/config/agents.ts` 中维护。
+4. **交付验证** — 改动文件执行 `npx eslint`、`npx prettier --check` 与 `npm run build`，提交前确保 `npm run test:all` 全部通过（测试数据使用 `ghp_` 前缀）。
 
 ---
 

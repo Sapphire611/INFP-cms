@@ -46,11 +46,11 @@
 
 ## 个人项目 Sapphire Studio 做了哪些 AI 功能？
 
-从 2025 年 9 月起，我在开发 Sapphire Studio。这是一个带 CMS 后台的 AI 工作站，使用 Next.js 16、React 19、TypeScript、Supabase 和 Vercel AI SDK。我接入了 DeepSeek，通过 SSE 流式返回回答，支持切换 Agent、生成会话摘要、搜索和提取网页正文。后台支持角色权限管理、内容管理和微信小程序用户绑定。
+从 2025 年 9 月起，我在开发 Sapphire Studio。这是一个带 CMS 后台的 AI 工作站，使用 Next.js 16、React 19、TypeScript、Supabase 和 Vercel AI SDK。后台支持多平台模型密钥可视化管理（DeepSeek、智谱 GLM，密钥落库脱敏）、细粒度 RBAC 角色权限管理、内容管理和微信小程序用户绑定；对话端通过 SSE 流式返回回答，支持切换 Agent、生成长会话摘要以及免 Key 联网搜索与并行网页正文提取。
 
-在 Sapphire Studio 里，我手写了 ReAct 循环。每轮模型调用工具后，我把执行结果追加到上下文，再让模型决定要不要继续调用工具。工具结果可信度较低时，程序会提示模型复查。为了避免一直调用工具，最多执行 12 轮，达到上限后让模型根据已有结果作答。
+在 Sapphire Studio 里，我手写了 ReAct 循环。每轮模型调用工具后，我把执行结果追加到上下文，再让模型决定要不要继续调用工具。工具结果可信度较低时，代码层会零额外模型开销地注入反思提示让模型复查。为了避免一直调用工具，最多执行 12 轮，达到上限后强制收尾作答。
 
-我还在 Sapphire Studio 中做了一个个人知识库 RAG Demo。管理员可以上传 Markdown、TXT 或粘贴文字，访客可以对已发布的资料提问，展开回答引用的原文。这个版本默认用关键词检索，也支持配置 Embedding 模型做向量检索。Sapphire Studio 的公开问答独立检索，尚未接入 ReAct。
+我还在 Sapphire Studio 中落地了基于 Supabase `pgvector`（1024 维 + HNSW 余弦距离索引）的个人知识库 RAG。超级管理员可在后台可视化配置阿里云百炼 `text-embedding-v3`、硅基流动 `BAAI/bge-m3` 等向量模型并一键重建存量向量索引；上传的 Markdown 资料按标题与段落切分写入数据库。登录用户选择「问作者」时通过数据库 RPC 执行语义检索（未配置或异常时自动回退关键词检索）并可展开核对引用的原文片段；未登录访客则走独立的固定回复通道，不查询数据库也不消耗模型额度。
 
 Sapphire Studio 源码 https://github.com/Sapphire611/INFP-cms
 

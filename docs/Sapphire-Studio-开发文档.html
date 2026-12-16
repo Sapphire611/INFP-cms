@@ -49,118 +49,94 @@
 
 <div class="h">
   <h1>🪨 Sapphire Studio</h1>
-  <p class="s">AI 工作站 — 项目开发文档 · Next.js 15 + Supabase + DeepSeek</p>
+  <p class="s">AI 工作站与 CMS 后台 — 项目开发文档 · Next.js 16 + React 19 + Supabase pgvector + Vercel AI SDK v7（更新于 2026-12-16）</p>
 </div>
 
 <nav class="card">
   <h2><span>📑</span>目录</h2>
   <ul class="toc">
-    <li><a href="#overview">项目概述</a></li>
-    <li><a href="#stack">AI 技术栈</a></li>
-    <li><a href="#commands">常用命令</a></li>
-    <li><a href="#arch">目录结构</a></li>
-    <li><a href="#model">模型接入</a></li>
-    <li><a href="#tools">AI 工具集</a></li>
-    <li><a href="#agents">Agent 系统</a></li>
-    <li><a href="#streaming">流式数据流</a></li>
-    <li><a href="#state">状态管理</a></li>
-    <li><a href="#title">标题生成 & 摘要</a></li>
-    <li><a href="#env">环境变量</a></li>
-    <li><a href="#patterns">开发模式</a></li>
-    <li><a href="#testing">测试</a></li>
-    <li><a href="#files">核心文件</a></li>
+    <li><a href="#overview">一、项目概述</a></li>
+    <li><a href="#stack">二、AI 技术架构</a></li>
+    <li><a href="#commands">三、常用命令与数据库</a></li>
+    <li><a href="#arch">四、目录结构</a></li>
+    <li><a href="#model">五、模型平台管理</a></li>
+    <li><a href="#rag">六、个人知识库 RAG (pgvector)</a></li>
+    <li><a href="#tools">七、AI 联网工具集</a></li>
+    <li><a href="#agents">八、Agent 系统</a></li>
+    <li><a href="#streaming">九、流式数据流与 SSE</a></li>
+    <li><a href="#state">十、状态管理与摘要</a></li>
+    <li><a href="#rbac">十一、认证与 RBAC 权限</a></li>
+    <li><a href="#env">十二、环境变量</a></li>
+    <li><a href="#testing">十三、测试与交付规范</a></li>
+    <li><a href="#files">十四、核心文件速查</a></li>
   </ul>
 </nav>
 
 <!-- ========== 1. Overview ========== -->
 <div class="card" id="overview">
   <h2><span>📖</span>一、项目概述</h2>
-  <p><strong>Sapphire Studio</strong> 是一个 AI 工作站，提供流式 AI 对话、Tool Calling（天气/时间/计算/联网搜索）、Markdown 富文本渲染。内置双 Agent 系统：快速应答 + 深度推理。</p>
+  <p><strong>Sapphire Studio</strong> 是一个集成了 AI 对话工作站与 CMS 管理后台的全栈应用。对话侧提供「通用 AI（手写 ReAct 循环 + 联网深度调研 + 结果反思）」与「问作者（1024 维 Embedding + Supabase <code>pgvector</code> HNSW 语义检索）」双通道能力，同时对未登录访客实施零数据库/零模型开销的固定回复隔离；后台侧支持 CMS 用户、微信用户、细粒度 RBAC 权限、多平台模型凭证与个人知识库可视化运维。</p>
 
   <h3>1.1 技术栈</h3>
   <table>
-    <tr><th style="width:140px">类别</th><th>技术</th></tr>
-    <tr><td>框架</td><td>Next.js 15 (App Router)</td></tr>
-    <tr><td>数据库</td><td>Supabase (PostgreSQL)</td></tr>
-    <tr><td>UI</td><td>Shadcn UI + Radix UI + Tailwind CSS</td></tr>
-    <tr><td>状态管理</td><td>Zustand (vanilla) + React Query</td></tr>
-    <tr><td>AI SDK</td><td>Vercel AI SDK v7 (<code>ai</code> + <code>@ai-sdk/openai</code>)</td></tr>
-    <tr><td>模型</td><td>DeepSeek (<code>deepseek-v4-flash</code> / <code>deepseek-v4-pro</code>)</td></tr>
-    <tr><td>Markdown</td><td><code>react-markdown</code> + <code>remark-gfm</code></td></tr>
+    <tr><th style="width:160px">类别</th><th>技术选型</th></tr>
+    <tr><td>框架与运行时</td><td>Next.js 16 (App Router + Turbopack) · React 19 · TypeScript 5.7 (严格模式)</td></tr>
+    <tr><td>数据库与向量检索</td><td>Supabase (PostgreSQL 17 + <code>extensions.vector</code> pgvector 1024 维 HNSW 索引)</td></tr>
+    <tr><td>UI 与视觉</td><td>Tailwind CSS v4 + Shadcn UI + Radix UI + Recharts + Three.js 首页交互粒子波</td></tr>
+    <tr><td>状态管理</td><td>Zustand v5 (vanilla store + Context) + TanStack React Query v5</td></tr>
+    <tr><td>AI SDK 与聊天模型</td><td>Vercel AI SDK v7 (<code>ai</code> + <code>@ai-sdk/openai</code>)，CMS 动态管理 DeepSeek / 智谱 GLM</td></tr>
+    <tr><td>Embedding 模型</td><td>CMS 可视化配置（阿里云百炼 <code>text-embedding-v3</code> / 硅基流动 <code>BAAI/bge-m3</code> / 智谱 <code>embedding-3</code> / OpenAI）</td></tr>
+    <tr><td>质量与测试</td><td>Jest 30 (单元/接口) + Playwright (本地 Mock Supabase 端到端与冒烟测试) + ESLint 9 + Prettier</td></tr>
   </table>
 </div>
 
 <!-- ========== 2. AI Stack ========== -->
 <div class="card" id="stack">
-  <h2><span>🧠</span>二、AI 技术栈</h2>
+  <h2><span>🧠</span>二、AI 技术架构全景</h2>
   <div class="arch-box">
-┌─────────────────────────────────────────────────────────┐
-│                    AI Tech Stack                        │
-├─────────────────────────────────────────────────────────┤
-│  UI Layer         │  react-markdown (表格/代码/列表)    │
-│                   │  ToolCallBubble (调用状态可视化)    │
-├─────────────────────────────────────────────────────────┤
-│  Client State     │  Zustand vanilla store              │
-│                   │  isSending / isCreating / isDeleting│
-├─────────────────────────────────────────────────────────┤
-│  SSE Transport    │  text/event-stream                  │
-│                   │  text | tool-call | tool-result     │
-│                   │  tool-error | reflection | done     │
-├─────────────────────────────────────────────────────────┤
-│  Agent Loop       │  手写 ReAct 循环 (chatService.ts)   │
-│                   │  每轮 stopWhen: isStepCount(1)      │
-├─────────────────────────────────────────────────────────┤
-│  AI SDK v7        │  streamText() + generateText()      │
-│                   │  @ai-sdk/openai (DeepSeek 适配)     │
-├─────────────────────────────────────────────────────────┤
-│  Model            │  CMS 模型管理启用的平台优先         │
-│                   │  未配置时回退 DEEPSEEK_* 环境变量   │
-├─────────────────────────────────────────────────────────┤
-│  Agent System     │  Sapphire AI (v4-flash, 按需联网)   │
-│                   │  深度思考 (v4-pro, 逐步推理)        │
-├─────────────────────────────────────────────────────────┤
-│  Tools (server)   │  webSearch → Bing/DDG 按环境选主源  │
-│                   │  fetchWebPage → cheerio 提取正文    │
-│                   │  getWeather → wttr.in               │
-│                   │  getCurrentTime → Intl.DateTime     │
-│                   │  calculate → sandboxed Function     │
-├─────────────────────────────────────────────────────────┤
-│  Reflection       │  自检工具结果质量，问题回灌给模型   │
-│                   │  读 confidence/retryable，零额外调用│
-├─────────────────────────────────────────────────────────┤
-│  Persistence      │  Supabase: conversations + messages │
-│                   │  tool_calls JSONB 含 trace 字段     │
-│                   │  标题生成 + 长对话摘要 (20 条触发)  │
-└─────────────────────────────────────────────────────────┘
-  </div>
-
-  <h3>2.1 核心依赖</h3>
-  <table>
-    <tr><th style="width:180px">包</th><th>用途</th></tr>
-    <tr><td><code>ai</code> ^7.0.8</td><td>Vercel AI SDK v7 — <code>streamText</code>、<code>generateText</code>、<code>tool()</code></td></tr>
-    <tr><td><code>@ai-sdk/openai</code></td><td>OpenAI 兼容 provider，指向 DeepSeek API</td></tr>
-    <tr><td><code>react-markdown</code></td><td>AI 回复 Markdown 渲染（表格、代码块、列表）</td></tr>
-    <tr><td><code>remark-gfm</code></td><td>GitHub Flavored Markdown（表格、删除线等）</td></tr>
-  </table>
-  <div class="tip">
-    <strong>关键：</strong>只有 DeepSeek 一家模型，没有 OpenAI/Anthropic。<code>@ai-sdk/openai</code> 只是协议适配器。
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Sapphire Studio AI Architecture                 │
+├──────────────────┬──────────────────────────────────────────────────────┤
+│  意图分流层       │  自动识别 / 手动切换「问作者」与「通用 AI」(chat-intent) │
+│                  │  ├─ 访客 (/api/ask)   → 本地固定回复（零 DB / 零 LLM） │
+│                  │  ├─ 登录 · 问作者     → 个人知识库 pgvector RAG 通道   │
+│                  │  └─ 登录 · 通用 AI    → 手写 ReAct Agent 工具调用通道  │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│  个人知识库 RAG   │  CMS (/cms/knowledge) 可视化配置 1024 维 Embedding    │
+│  (author-answer) │  Markdown 标题/段落切分 → 批量向量化 / 一键重建索引    │
+│                  │  Supabase knowledge_chunks (HNSW) + match RPC Top-3  │
+│                  │  未配置或未同步时自动平滑回退关键词重合度检索          │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│  通用 Agent 循环  │  手写 ReAct 循环 (chatService.ts, MAX_STEPS = 12)     │
+│  (chatService)   │  每轮 stopWhen: isStepCount(1) + observation 回填     │
+│                  │  反思 (agentReflection.ts)：读 confidence 零额外调用   │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│  联网调研工具集   │  research     → 搜索 + Promise.all 并行抓取前 3 篇正文 │
+│  (src/tools/)    │  webSearch    → 主源固定 Bing，失败自动降级 DuckDuckGo │
+│                  │  fetchWebPage → cheerio 去噪提取网页正文               │
+├──────────────────┼──────────────────────────────────────────────────────┤
+│  模型与持久化层   │  CMS (/cms/models) 单活平台解析 → DEEPSEEK_* 兜底     │
+│                  │  Supabase: conversations + messages (含 trace JSONB) │
+│                  │  首轮自动生成标题 + 满 20 条消息异步生成历史摘要       │
+└──────────────────┴──────────────────────────────────────────────────────┘
   </div>
 </div>
 
 <!-- ========== 3. Commands ========== -->
 <div class="card" id="commands">
-  <h2><span>⚡</span>三、常用命令</h2>
+  <h2><span>⚡</span>三、常用命令与数据库初始化</h2>
   <table>
-    <tr><th style="width:280px">命令</th><th>说明</th></tr>
-    <tr><td><code>npm run dev</code></td><td>启动开发服务器 (Turbopack)</td></tr>
-    <tr><td><code>npm run build</code></td><td>生产构建</td></tr>
-    <tr><td><code>npm run lint</code></td><td>ESLint</td></tr>
-    <tr><td><code>npm run format</code></td><td>Prettier 格式化</td></tr>
-    <tr><td><code>npm run test:jest</code></td><td>后端单元/集成测试</td></tr>
-    <tr><td><code>npm run test:playwright:smoke</code></td><td>前端冒烟测试</td></tr>
-    <tr><td><code>npm run test:playwright:e2e</code></td><td>E2E 测试</td></tr>
-    <tr><td><code>npm run test:all</code></td><td>运行全部测试套件</td></tr>
+    <tr><th style="width:300px">命令</th><th>说明</th></tr>
+    <tr><td><code>npm run dev</code></td><td>启动本地开发服务器（默认 <code>http://localhost:3000</code>）</td></tr>
+    <tr><td><code>npm run build</code></td><td>生产构建（每次改动交付前必跑，校验 TypeScript 与路由生成）</td></tr>
+    <tr><td><code>npm run lint</code> / <code>npm run format:check</code></td><td>ESLint 代码质量检查 / Prettier 格式检查</td></tr>
+    <tr><td><code>npm run test:jest</code></td><td>运行全部 Jest 单元与接口集成测试</td></tr>
+    <tr><td><code>npm run test:playwright:smoke</code></td><td>运行核心链路 Playwright 冒烟测试（<code>@smoke</code>）</td></tr>
+    <tr><td><code>npm run test:all</code></td><td>提交前必跑：全量 Jest + Playwright E2E（使用 <code>ghp_</code> 测试数据）</td></tr>
   </table>
+  <div class="tip">
+    <strong>数据库脚本说明：</strong>当前仓库没有 <code>npm run init-db</code> 脚本。全新环境在 Supabase SQL Editor 执行 <code>supabase/init.sql</code>；存量升级按时间顺序执行 <code>supabase/migrations/*.sql</code>。
+  </div>
 </div>
 
 <!-- ========== 4. Architecture ========== -->
@@ -169,455 +145,235 @@
 <pre><code>src/
 ├── app/
 │   ├── api/
-│   │   ├── auth/              # 认证端点
+│   │   ├── ai-providers/      # 模型平台 CRUD + [id]/test 连通性测试（仅超管）
+│   │   ├── ask/               # 访客「问作者」公开端点（固定回复 + 30 次/分钟限流）
+│   │   ├── auth/              # CMS 登录/登出 + 微信登录/绑定接口
+│   │   ├── chat/              # 登录用户对话入口（意图分流 + SSE 流 + 会话/消息 CRUD）
+│   │   ├── dashboard/         # 仪表盘统计接口
+│   │   ├── health/            # 健康检查端点 (/api/health)
+│   │   ├── knowledge/         # 知识库文档管理 & reindex + embedding/ 向量模型配置与测活
+│   │   ├── permissions/       # 权限列表
+│   │   ├── roles/             # 角色 CRUD
+│   │   ├── users/             # CMS 用户管理
+│   │   └── wechat-users/      # 微信用户管理
+│   ├── (main)/cms/            # 受保护的 CMS 管理后台
+│   │   ├── dashboard/         # 数据概览看板
 │   │   ├── users/             # CMS 用户管理
 │   │   ├── wechat-users/      # 微信用户管理
-│   │   └── chat/              # Chat API
-│   │       ├── route.ts       # POST /api/chat — SSE stream
-│   │       └── conversations/ # 对话 CRUD + messages 子路由
-│   ├── (main)/dashboard/      # CMS 后台
-│   └── chat/                  # /chat 主页面
+│   │   ├── roles/             # 角色与权限矩阵
+│   │   ├── models/            # 模型管理（仅超管）
+│   │   └── knowledge/         # 个人知识库与 pgvector 向量配置（仅超管）
+│   └── chat/                  # AI 聊天工作站主界面 (/chat, /ask 重定向至此)
 ├── components/
-│   ├── ui/                    # Shadcn UI
-│   └── chat/                  # Chat 组件
-│       ├── chat-main.tsx      # 消息列表 + 输入框
-│       ├── chat-sidebar.tsx   # 对话列表 + Agent 选择器
-│       ├── chat-input.tsx     # 输入框
-│       ├── chat-message.tsx   # 消息气泡 (Markdown + ToolCallBubble)
-│       └── conversation-item.tsx # 对话项 (可编辑标题)
+│   ├── chat/                  # 消息气泡（Markdown + 多轮 Trace + 知识库原文折叠引用）
+│   ├── data-table/            # TanStack Table 可复用表格
+│   ├── sidebar/               # CMS 侧边栏与主题切换
+│   └── ui/                    # Shadcn UI 基础组件
 ├── config/
-│   └── agents.ts              # Agent 配置 (Sapphire AI + 深度思考)
+│   ├── agents.ts              # Agent 配置（Sapphire AI / 深度思考）
+│   └── app-config.ts          # 站点元信息
 ├── lib/
-│   └── ai-client.ts           # DeepSeek 客户端 (懒加载 + Proxy)
+│   ├── ai-client.ts           # createModelClient(apiKey, baseURL) 客户端工厂
+│   ├── ai-config.ts           # DEEPSEEK_* 环境变量兜底读取
+│   ├── chat-intent.ts         # 「问作者 / 通用 AI」自动意图识别与真名隐私规则
+│   ├── supabase-admin.ts      # Service Role 管理客户端（仅服务端使用）
+│   ├── auth.ts / jwt.ts       # SHA-256 + bcrypt 密码校验、JWT 签发与 requireAuth()
+│   └── fetch-with-timeout.ts  # 带超时控制的 fetch 封装
+├── middleware/auth-middleware.ts # 路由级鉴权与超管专属路由拦截
 ├── services/
-│   ├── chatService.ts         # streamText + SSE + 标题生成 + forced reply
-│   ├── chatTools.ts           # @deprecated，转发到 src/tools/
-│   ├── agentReflection.ts     # 反思步骤：自检工具结果质量
-│   ├── searchService.ts       # 搜索服务 (Bing HTML 抓取 + DuckDuckGo 降级)
-│   ├── messageService.ts      # 消息 CRUD (Supabase)
-│   ├── conversationService.ts # 对话 CRUD
-│   └── summaryService.ts      # 长对话摘要 (20 条触发)
+│   ├── chatService.ts         # 手写 ReAct 循环 + SSE 推送 + 标题生成 + 摘要触发
+│   ├── agentReflection.ts     # 工具结果自检反思步骤
+│   ├── aiProviderService.ts   # 聊天模型平台 CRUD + resolveApiConfig()
+│   ├── embeddingConfigService.ts # Embedding 配置 CRUD + DB/ENV 优先级解析
+│   ├── knowledge.ts           # Markdown 切分、1024 维 embed()、一键重建与混合检索调度
+│   ├── knowledge-storage.ts   # knowledge_documents / knowledge_chunks 存储与 pgvector RPC
+│   ├── author-answer.ts       # 「问作者」SSE 回答生成与访客固定回复
+│   ├── conversationService.ts / messageService.ts / summaryService.ts
+│   └── userService.ts / wechatUserService.ts / permissionService.ts
 ├── stores/chat/
-│   ├── chat-store.ts          # Zustand store
-│   └── chat-provider.tsx      # Context provider
-└── types/chat/index.ts        # Chat 类型定义</code></pre>
+│   ├── chat-store.ts          # Zustand vanilla store（支持访客与登录双态）
+│   ├── stream.ts              # SSE 分帧解析与事件折叠
+│   └── chat-provider.tsx      # React Context 注入
+├── tools/                     # 联网与计算工具集（webSearch / fetchWebPage / research 等）
+└── types/                     # ai-provider.ts / embedding-config.ts / permission.ts / chat/</code></pre>
 </div>
 
 <!-- ========== 5. Model ========== -->
 <div class="card" id="model">
-  <h2><span>🔌</span>五、模型接入</h2>
-  <p>文件：<code>src/lib/ai-client.ts</code></p>
-<pre><code>import { createOpenAI } from "@ai-sdk/openai";
-
-// 懒加载：模块导入时不立即初始化（key 缺失不会炸）
-let _deepseek = null;
-function getClient() {
-  if (!_deepseek) {
-    const key = process.env.DEEPSEEK_API_KEY;
-    if (!key) throw new Error("DEEPSEEK_API_KEY 未配置");
-    _deepseek = createOpenAI({ apiKey: key, baseURL: "https://api.deepseek.com/v1" });
-  }
-  return _deepseek;
-}
-// Proxy 代理：属性访问时懒加载
-export const deepseek = new Proxy({}, { get(_, p) { return getClient()[p]; } });
-export const CHAT_MODEL = "deepseek-v4-flash";</code></pre>
-
+  <h2><span>🔌</span>五、模型平台动态管理（<code>/cms/models</code>）</h2>
+  <p>聊天模型不再写死单一环境变量，而是由 <code>aiProviderService.resolveApiConfig(preferredModel)</code> 在每次请求开流前动态解析：</p>
+  <ol class="steps">
+    <li>优先读取 Supabase <code>ai_providers</code> 表中 <code>is_active = true</code> 的启用平台（数据库 partial unique index 保证全局单活）。</li>
+    <li>若 Agent 偏好的模型（如 <code>deepseek-v4-pro</code>）在该平台的可用列表中则采用，否则回退该平台的 <code>default_model</code>。</li>
+    <li>若数据库中未启用任何平台（或查询异常），平滑回退到 <code>DEEPSEEK_API_KEY</code> / <code>DEEPSEEK_BASE_URL</code> 环境变量。</li>
+  </ol>
   <table>
-    <tr><th style="width:200px">模型</th><th style="width:100px">状态</th><th>说明</th></tr>
-    <tr><td><code>deepseek-v4-flash</code></td><td><span class="badge badge-core">默认</span></td><td>Sapphire AI 默认模型，8192 tokens</td></tr>
-    <tr><td><code>deepseek-v4-pro</code></td><td><span class="badge badge-core">深度思考</span></td><td>深度思考 Agent 专用，16384 tokens，更强推理</td></tr>
-    <tr><td><code>deepseek-chat</code></td><td><span class="badge badge-deprecated">已弃用</span></td><td>2026/07/24 起不再使用</td></tr>
+    <tr><th style="width:140px">内置预设平台</th><th>Base URL</th><th>常用模型</th><th>凭证形式</th></tr>
+    <tr><td>DeepSeek</td><td><code>https://api.deepseek.com/v1</code></td><td><code>deepseek-v4-flash</code>、<code>deepseek-v4-pro</code></td><td><code>apiKey</code></td></tr>
+    <tr><td>智谱 GLM</td><td><code>https://open.bigmodel.cn/api/paas/v4</code></td><td><code>glm-4.6</code>、<code>glm-4.5</code>、<code>glm-4-flash</code></td><td><code>apiKey</code> + 可选 <code>apiSecret</code></td></tr>
   </table>
+  <div class="tip important">
+    <strong>密钥安全：</strong>所有平台密钥仅通过服务端 <code>supabaseAdmin</code>（<code>service_role</code>）读写；接口返回前端前一律经 <code>maskSecret()</code> 脱敏为 <code>****xxxx</code>，编辑留空代表保留原密钥不变。
+  </div>
 </div>
 
-<!-- ========== 6. Tools ========== -->
+<!-- ========== 6. Personal Knowledge RAG ========== -->
+<div class="card" id="rag">
+  <h2><span>📚</span>六、个人知识库 RAG 与 Supabase <code>pgvector</code>（1024 维）</h2>
+  <p>个人知识库用于回答关于作者经历、项目与技术栈的提问（「问作者」模式），采用标准的数据库端向量检索架构：</p>
+
+  <h3>6.1 存储表结构与安全边界</h3>
+  <table>
+    <tr><th style="width:240px">对象</th><th>职责与关键约束</th></tr>
+    <tr><td><code>public.embedding_configs</code></td><td>保存 CMS 配置的 Embedding 平台、Base URL、密钥、模型名与余弦阈值（默认 <code>0.4</code>），单行约束 <code>id = 'default'</code>。</td></tr>
+    <tr><td><code>public.knowledge_documents</code></td><td>保存文档标题、切分后的文本数组 <code>chunks</code>、发布状态 <code>published</code> 与构建向量时的空间标识 <code>model</code>（<code>[baseURL, model, 1024]</code>）。</td></tr>
+    <tr><td><code>public.knowledge_chunks</code></td><td>分片明细表：<code>embedding extensions.vector(1024)</code> + <code>HNSW (vector_cosine_ops)</code> 索引，预留 <code>metadata jsonb</code>（记录 Markdown 章节标题，便于后续扩展 PDF 页码定位）。</td></tr>
+    <tr><td><code>public.match_knowledge_chunks</code></td><td><code>SECURITY INVOKER</code> + <code>search_path = ''</code> 的 SQL 检索函数，仅筛选已发布（<code>published = true</code>）且匹配当前向量空间的片段，在数据库内完成余弦相似度排序并返回 Top-K。</td></tr>
+  </table>
+  <div class="tip">以上三张表与检索 RPC 均启用 RLS 并撤销 <code>anon</code> / <code>authenticated</code> / <code>public</code> 权限，仅服务端 <code>service_role</code> 可调用。</div>
+
+  <h3>6.2 配置优先级、1024 维兼容与一键重建索引</h3>
+  <ul>
+    <li><strong>预设平台与回退顺序</strong>：<code>/cms/knowledge</code> 内置阿里云百炼（<code>text-embedding-v3</code>）、硅基流动（<code>BAAI/bge-m3</code>）、智谱（<code>embedding-3</code>）、OpenAI（<code>text-embedding-3-small</code>）与自定义兼容接口。启用中的 DB 配置优先；停用或清空后回退 <code>RAG_EMBEDDING_*</code> 环境变量；均未配置时走中文双字 + 英文词重合度检索。</li>
+    <li><strong>固定 1024 维与自适应重试</strong>：请求 <code>POST {baseURL}/embeddings</code> 默认携带 <code>dimensions: 1024</code>；若部分原生 1024 维网关因不支持 <code>dimensions</code> 字段返回 HTTP 400，会自动无参重试一次，并严格校验输出维度为 <code>1024</code> 后做 L2 归一化。</li>
+    <li><strong>存量文档无感迁移</strong>：切换向量模型或首次配置密钥后，无需重新上传文档，点击后台 <strong>「一键重建向量索引」</strong>（<code>action: "reindex"</code>）即可直接基于存量 <code>chunks</code> 批量补齐 1024 维向量。同步完成前或接口偶发异常时，系统自动回退关键词检索，确保问答不中断。</li>
+    <li><strong>访客严格隔离</strong>：未登录访客调用 <code>POST /api/ask</code> 一律返回 <code>author-answer.ts</code> 内置的固定回复，不查数据库、不调 Embedding、不调聊天大模型。</li>
+  </ul>
+</div>
+
+<!-- ========== 7. Tools ========== -->
 <div class="card" id="tools">
-  <h2><span>🧰</span>六、AI 工具集</h2>
-  <p>文件：<code>src/tools/</code>（每个工具一个目录，barrel 导出在 <code>src/tools/index.ts</code>）。五个工具均在服务端执行，返回值统一包成 <code>ToolResult&lt;T&gt;</code>——含 <code>metadata</code>（来源 / 可信度 / 耗时）和分级 <code>error</code>（错误码 / 是否可重试 / 降级结果）。</p>
-  <p>工具链长度<strong>不由代码限制</strong>，由模型自己决定何时停止调用；<code>MAX_STEPS = 12</code> 只是失控安全网，触发时用一次无工具的 <code>streamText</code> 强制收尾。</p>
+  <h2><span>🧰</span>七、AI 联网工具集（<code>src/tools/</code>）</h2>
+  <p>通用 AI 对话挂载在 <code>src/tools/index.ts</code> 导出的三个核心联网调研工具上（目录内另保留已覆盖单测的 <code>calculate</code>、<code>getCurrentTime</code>、<code>getWeather</code> 工具模块供按需扩展）。所有工具统一返回 <code>ToolResult&lt;T&gt;</code>（含 <code>metadata.confidence</code> 与 <code>error.retryable</code>）：</p>
 
   <table>
-    <tr><th style="width:120px">工具</th><th style="width:150px">数据源</th><th style="width:60px">Key</th><th>说明</th></tr>
-    <tr><td><code>webSearch</code></td><td>Bing / DuckDuckGo</td><td><span class="badge badge-free">免费</span></td><td>
-      <strong>主源按环境选</strong>（开发 Bing / 生产 DuckDuckGo），另一个自动降级。<br>
-      cheerio 解析 HTML，8s 超时。返回 <code>degraded</code> 标记 + 按结果条数给可信度。
-    </td></tr>
-    <tr><td><code>fetchWebPage</code></td><td>任意 URL</td><td><span class="badge badge-free">免费</span></td><td>抓取网页正文（cheerio 去脚本/导航），配合 webSearch 做深读。</td></tr>
-    <tr><td><code>getWeather</code></td><td>wttr.in</td><td><span class="badge badge-free">免费</span></td><td>全球城市天气，JSON API。8s 超时。</td></tr>
-    <tr><td><code>getCurrentTime</code></td><td>Intl.DateTimeFormat</td><td><span class="badge badge-free">内置</span></td><td>支持时区参数，默认 Asia/Shanghai。</td></tr>
-    <tr><td><code>calculate</code></td><td>沙箱 new Function()</td><td><span class="badge badge-free">内置</span></td><td>Math 函数白名单，无全局访问。</td></tr>
+    <tr><th style="width:140px">已挂载工具</th><th style="width:160px">数据源</th><th style="width:70px">凭证</th><th>设计要点</th></tr>
+    <tr><td><code>research</code></td><td>搜索 + 并行网页抓取</td><td><span class="badge badge-free">免 Key</span></td><td>组合原子工具：先搜一次，再用 <code>Promise.all</code> 并行抓取前 3 篇正文（单篇截断 2500 字），由子结果推导综合 <code>confidence</code>，减少多轮串行往返。</td></tr>
+    <tr><td><code>webSearch</code></td><td>Bing 主源 → DuckDuckGo 降级</td><td><span class="badge badge-free">免 Key</span></td><td><strong>主源固定为 Bing</strong>（实测生产环境数据中心 IP 访问 DDG HTML 端点会触发 HTTP 202 反爬挑战页导致恒降级，故废除按环境切主源的旧逻辑）。</td></tr>
+    <tr><td><code>fetchWebPage</code></td><td>任意公开 URL</td><td><span class="badge badge-free">免 Key</span></td><td>使用 cheerio 剥离脚本、导航与噪声标签，提取结构化正文，8s 超时保护。</td></tr>
   </table>
-
-  <h3>双搜索源 + 环境决定主源</h3>
-  <p>两个源互为备份，主源按环境选（<code>pickPrimarySource()</code>）：</p>
-  <table>
-    <tr><th style="width:120px">环境</th><th style="width:140px">主源</th><th>原因</th></tr>
-    <tr><td>开发</td><td><code>Bing</code></td><td>本地网络到 DuckDuckGo 经常超时（实测 8s+ 才降级）</td></tr>
-    <tr><td>生产</td><td><code>DuckDuckGo</code></td><td>部署机 IP 更容易被 Bing 拦</td></tr>
-  </table>
-  <p>主源失败自动降级到另一个；两个都挂了返回 <code>ALL_SOURCES_FAILED</code>（retryable）。</p>
-  <div class="tip"><strong>注意：</strong>这条规则取代了早期的「中文→Bing、英文→DuckDuckGo」语言路由。查询语言不再影响源的选择。</div>
-
-  <h3>可信度（confidence）是怎么来的</h3>
-  <p><strong>不是算出来的，是手写的常数</strong>——表达的是「这个来源按构造值多少信任」，不是「结果和问题有多相关」：</p>
-  <table>
-    <tr><th style="width:180px">工具</th><th>取值</th></tr>
-    <tr><td><code>calculate</code> / <code>getCurrentTime</code></td><td>0.99（固定）</td></tr>
-    <tr><td><code>getWeather</code></td><td>0.92（固定）</td></tr>
-    <tr><td><code>fetchWebPage</code></td><td>0.85（固定）</td></tr>
-    <tr><td><code>webSearch</code></td><td>唯一有逻辑的：<br>主源成功 → 结果 ≥3 条 0.85 / 否则 0.7<br>降级成功 → 结果 ≥3 条 0.75 / 否则 0.6</td></tr>
-  </table>
-  <div class="tip"><strong>这带来两个已知问题：</strong>① 搜到 10 条结果但答非所问，照样 0.85；② 反思阈值 <code>0.8</code> 和这些取值是两个文件里的独立常数，谁改了数字另一处不会跟着变——曾经就因为「降级恰好等于 0.75 阈值」而永远静默。加测试钉住两者的关系是个便宜防线。</div>
-  <div class="tip green"><strong>全部免费，零 API Key。</strong>只要配好 DEEPSEEK_API_KEY，AI 系统即用。</div>
 </div>
 
-<!-- ========== 7. Agents ========== -->
+<!-- ========== 8. Agents ========== -->
 <div class="card" id="agents">
-  <h2><span>🤖</span>七、Agent 系统</h2>
-  <p>文件：<code>src/config/agents.ts</code>。Agent 是配置对象，通过不同的 system prompt 和模型参数定义 AI 的行为模式。用户在侧栏可随时切换。</p>
-
+  <h2><span>🤖</span>八、Agent 系统（<code>src/config/agents.ts</code>）</h2>
   <table>
-    <tr><th style="width:120px">Agent</th><th style="width:80px">图标</th><th style="width:140px">模型</th><th style="width:60px">Tokens</th><th>说明</th></tr>
+    <tr><th style="width:130px">Agent</th><th style="width:110px">ID</th><th style="width:160px">偏好模型</th><th>行为定位</th></tr>
     <tr>
       <td><strong>Sapphire AI</strong></td>
-      <td>Bot</td>
+      <td><code>default</code></td>
       <td><code>deepseek-v4-flash</code></td>
-      <td>8192</td>
-      <td>默认助手，专业精准，<strong>按需联网</strong>。<br>Markdown 结构化输出 + 来源标注，搜索后必须总结分析。</td>
+      <td>默认通用助手，按需调用联网搜索与深度调研工具，结构化 Markdown 输出并标注参考来源。</td>
     </tr>
     <tr>
       <td><strong>深度思考</strong></td>
-      <td>Brain</td>
+      <td><code>deep-think</code></td>
       <td><code>deepseek-v4-pro</code></td>
-      <td>16384</td>
-      <td>逐步推理，深度分析复杂问题。<br>展示「分析→推导→结论」过程，温度 0.5（更确定性），适合复杂推理场景。</td>
+      <td>面向架构分析与复杂推理，较低温度系数，清晰呈现「分析 → 推导 → 结论」链路。</td>
     </tr>
   </table>
-
-  <h3>Agent 配置结构</h3>
-<pre><code>interface AgentConfig {
-  id: string;              // 唯一标识
-  name: string;            // 显示名称
-  description: string;     // 简短描述
-  icon: string;            // Lucide 图标名: "Bot" | "Brain" | "Search"
-  systemPrompt: string;    // System prompt
-  model: string;           // 默认 "deepseek-v4-flash"
-  temperature: number;     // 默认 0.7
-  maxTokens: number;       // 默认 8192
-  enableWebSearch: boolean;// 联网搜索开关
-}</code></pre>
-
-  <h3>添加新 Agent</h3>
-  <ol class="steps">
-    <li>在 <code>src/config/agents.ts</code> 的 <code>agents</code> 数组中添加配置对象</li>
-    <li>新 Agent 自动出现在侧栏选择器中 — 无需 UI 改动</li>
-  </ol>
 </div>
 
-<!-- ========== 8. Streaming ========== -->
+<!-- ========== 9. Streaming ========== -->
 <div class="card" id="streaming">
-  <h2><span>🌊</span>八、流式数据流</h2>
+  <h2><span>🌊</span>九、流式数据流与 SSE 事件协议</h2>
   <div class="arch-box">
-POST /api/chat
+POST /api/chat（需登录 JWT）
   │
-  ├─ 1. saveUserMessage(conversationId, userMessage) — fire-and-forget
+  ├─ chat-intent.aboutAuthor(message, previous, target) 判定意图：
   │
-  └─ ReadableStream.start()
-       │
-       ├─ 2. 手写 Agent 循环（for step = 1..MAX_STEPS）
-       │    │
-       │    ├─ streamText({ ..., stopWhen: isStepCount(1) })  ← 只跑一步，循环归我们
-       │    │    └─ chunk 转发 → SSE { text | tool-call | tool-result | tool-error }
-       │    │
-       │    ├─ calls = await result.toolCalls
-       │    ├─ calls.length === 0 → break          ← 正常出口：模型自己说完了
-       │    │
-       │    ├─ workingMessages.push(...responseMessages)   ← observation 回填
-       │    ├─ appendReflectionIfNeeded(...)       ← Reflect：自检结果质量
-       │    │    └─ 有问题 → 追加 user 消息 + SSE { reflection }
-       │    │
-       │    └─ step === MAX_STEPS → streamFinalAnswer()    ← 安全网兜底（无工具收尾）
-       │
-       ├─ SSE { type: "done", finishReason }       ← 整圈只发一次
-       ├─ saveAssistantMessage() → Supabase（tool_calls JSONB 含 trace 字段）
-       ├─ controller.close()
-       ├─ generateAndSaveTitle() → generateText() → Supabase
-       └─ updateConversationTimestamp() + summarization check (≥20 条触发)
-
-Client (chat-store.ts):
-  ├─ SSE 事件消费 → 更新 currentMessages state
-  ├─ reflection 事件 → 盖章到该轮工具记录上
-  ├─ isSending=false → 移动对话到列表顶部
-  └─ 5s 后 loadConversations() 取回服务器生成的标题
+  ├─ 【分支 A：问作者】→ authorAnswer(request, message, previous, "ai")
+  │    ├─ searchKnowledge() → pgvector match_knowledge_chunks RPC（或关键词兜底）
+  │    ├─ SSE 推送 { type: "sources", mode: "semantic"|"keyword", hits }
+  │    ├─ 无匹配 → 直接返回友好提示，不浪费 LLM 调用
+  │    ├─ 有匹配 → streamText() 生成第一人称带 [1] 引用回答（失败时降级直出最相关原文）
+  │    └─ 保存消息 & 更新会话标题/时间戳 → SSE { type: "done" }
+  │
+  └─ 【分支 B：通用 AI】→ chatService.streamChatResponse()
+       ├─ resolveApiConfig(agent.model) 解析当前启用平台
+       ├─ 手写 ReAct 循环（step = 1..MAX_STEPS(12)，每步 stopWhen: isStepCount(1)）
+       │    ├─ 转发 SSE { text | tool-call | tool-result | tool-error }
+       │    ├─ 无工具调用 → 正常结束循环
+       │    ├─ 回填 responseMessages + appendReflectionIfNeeded() 自检
+       │    │    └─ 低可信度/报错 → 注入提示消息 + SSE { reflection }
+       │    └─ 达 12 步上限 → streamFinalAnswer() 无工具强制收尾
+       └─ SSE { type: "done" } → 落库 messages（含 tool_calls trace）→ 自动标题 & 20 条摘要检查
   </div>
 
-  <div class="tip"><strong>为什么循环要手写？</strong>AI SDK v7 的 <code>streamText</code> 默认 <code>stopWhen: isStepCount(1)</code>。不传 <code>stopWhen</code> 不等于「5 步」也不等于「无限」，而是<strong>一轮</strong>——工具结果永远进不到第二轮生成。这个默认值曾经让整个 Agent 退化成「单轮工具调用 + 手写补丁」，且没有任何报错。</div>
-
-  <h3>完整链路：从按回车到回答上屏</h3>
-  <div class="tip"><strong>行号核对于 2026-09-11。</strong>行号会随代码变动漂移——请以<strong>函数名和代码片段</strong>为准，行号只用来快速定位。</div>
-
+  <h3>SSE 事件清单（<code>src/types/chat/index.ts</code>）</h3>
   <table>
-    <tr><th style="width:44px">#</th><th style="width:300px">位置</th><th>做什么</th></tr>
-    <tr><td>①</td><td><code>chat-input.tsx:19-31</code> <code>handleSubmit()</code></td><td>防空输入 + 清空输入框。其余全交给 store。</td></tr>
-    <tr><td>②</td><td><code>chat-store.ts:162-172</code> <code>sendMessage()</code></td><td>没有 <code>currentConversationId</code> 就先 <code>createConversation()</code>。</td></tr>
-    <tr><td>③</td><td><code>chat-store.ts:174-190</code></td><td>造用户消息对象 → 乐观上屏 → 快照历史。</td></tr>
-    <tr><td>④</td><td><code>chat-store.ts:193-202</code></td><td><strong>唯一一次跨网络发送</strong>（POST /api/chat）。</td></tr>
-    <tr><td>⑤</td><td><code>api/chat/route.ts:17-54</code></td><td>验 JWT → 校验参数 → 转交 chatService → 包成 SSE 响应。</td></tr>
-    <tr><td>⑥</td><td><code>chatService.ts:233-372</code></td><td>Agent 循环（见上方流程图）。</td></tr>
-    <tr><td>⑦</td><td><code>chat-store.ts:210-226</code></td><td>SSE 解析循环（读字节 → 切帧 → 拼残片）。</td></tr>
-    <tr><td>⑧</td><td><code>chat-store.ts:238-367</code></td><td>事件分发 switch，更新 <code>currentMessages</code>。</td></tr>
-    <tr><td>⑨</td><td><code>chat-store.ts:375-382</code></td><td>收尾：<code>isStreaming=false</code> / <code>isSending=false</code>。</td></tr>
+    <tr><th style="width:130px">事件类型</th><th>载荷与前端消费（<code>src/stores/chat/stream.ts</code>）</th></tr>
+    <tr><td><code>sources</code></td><td><code>{ mode: string, hits: KnowledgeHit[] }</code> — 问作者命中的知识库片段，渲染在回答下方可展开核对原文</td></tr>
+    <tr><td><code>text</code></td><td><code>{ content: string }</code> — 流式文本增量</td></tr>
+    <tr><td><code>tool-call</code></td><td><code>{ toolCallId, toolName, args, step?, thought? }</code> — 记录轮次与调用前思考</td></tr>
+    <tr><td><code>tool-result</code></td><td><code>{ toolCallId, toolName, result, confidence?, latencyMs? }</code> — 更新工具状态与可信度</td></tr>
+    <tr><td><code>tool-error</code></td><td><code>{ toolCallId, toolName, error, step? }</code> — 工具异常展示</td></tr>
+    <tr><td><code>reflection</code></td><td><code>{ step, content }</code> — 代码层结果自检提示，界面按轮渲染琥珀色提示条</td></tr>
+    <tr><td><code>done</code> / <code>error</code></td><td><code>{ finishReason }</code> / <code>{ error }</code> — 整次回答结束或异常收尾</td></tr>
   </table>
-
-  <h4>③ 乐观更新 —— 全流程最关键的一段</h4>
-<pre><code>// chat-store.ts:174-190
-const userMessage: Message = {
-  id: crypto.randomUUID(),     // ★ id 由浏览器生成，服务器此刻不知道这条消息存在
-  role: "user", content, timestamp: new Date(),
-};
-const messagesBeforeSend = get().currentMessages;   // ★ 必须在下一行 set 之前快照
-set((state) => ({
-  currentMessages: [...state.currentMessages, userMessage],   // 立刻上屏
-  isSending: true, error: null,
-}));
-const assistantId = crypto.randomUUID();   // AI 消息的 id 也先占好</code></pre>
-  <ul>
-    <li><strong>为什么叫"乐观"</strong>：消息还没存进数据库就先显示了。用户感觉不到延迟，代价是本地和服务器可能不一致。</li>
-    <li><strong>★ 快照顺序不能反</strong>：<code>messagesBeforeSend</code> 必须在 <code>set()</code> 之前取。反了的话，发出去的"历史"里会包含这条新消息，模型会看到重复的用户提问。</li>
-    <li><strong>★ id 是自己造的</strong>：所以前端能在服务器返回之前就更新这条消息，不必等。</li>
-  </ul>
-
-  <h4>④ 请求体 —— 历史是前端现发的</h4>
-<pre><code>// chat-store.ts:196-201
-body: JSON.stringify({
-  conversationId: newConversationId,
-  message: content,
-  agentId: "default",                    // ← 硬编码，永远用默认 Agent
-  conversationHistory: messagesBeforeSend,   // ← 整个历史塞在这里
-}),</code></pre>
-  <p>服务端<strong>不会</strong>去查数据库拿历史。省一次往返的代价：前端状态错了模型看到的上下文就错了；长对话请求体越来越大；开两个标签页会互相打架。</p>
-
-  <h4>⑦ SSE 解析 —— 流式的全部秘密</h4>
-<pre><code>// chat-store.ts:210-226
-const reader = response.body!.getReader();
-const decoder = new TextDecoder();
-let buffer = "";
-while (true) {
-  const { done, value } = await reader.read();
-  if (done) break;
-  buffer += decoder.decode(value, { stream: true });
-  const lines = buffer.split("\n\n");   // SSE 帧以空行分隔
-  buffer = lines.pop() || "";           // ★ 残片留到下一轮
-  for (const line of lines) { /* JSON.parse(line.slice(6)) */ }
-}</code></pre>
-  <div class="tip"><strong>★ 这行是最容易写错的地方。</strong>网络包会在任意字节位置断开，一个 SSE 帧可能分两次到达。<code>pop()</code> 把最后一个（可能不完整的）片段留在 buffer 里等下一个包拼上。删掉它，就会随机丢事件、或者 JSON.parse 直接抛错。所谓"流式"没有魔法——就是一个 while 循环不停读字节。</div>
-
-  <h4>两条独立路径，写同一个 state</h4>
-  <table>
-    <tr><th style="width:120px">场景</th><th style="width:300px">走哪条路</th><th>写入方</th></tr>
-    <tr><td>发消息</td><td><code>POST /api/chat</code>（SSE）→ 事件驱动</td><td>客户端逐事件拼出内容</td></tr>
-    <tr><td>刷新 / 切对话</td><td><code>loadMessages()</code> → <code>GET /api/chat/conversations/[id]/messages</code></td><td>从 Supabase 读回来</td></tr>
-  </table>
-  <p>两条路都写 <code>currentMessages</code>，但代码完全不同。<strong>出问题时先判断是哪条路断的</strong>——这是排查聊天问题最重要的分流。<code>loadMessages</code> 里有一行 <code>timestamp ? new Date(m.timestamp) : new Date()</code>：JSON 传输后 <code>Date</code> 变成字符串，不转的话时间显示会挂。</p>
-
-  <h4>改需求该动哪几行</h4>
-  <table>
-    <tr><th style="width:240px">想做的事</th><th>改哪</th></tr>
-    <tr><td>换 Agent / 让用户选 Agent</td><td><code>chat-store.ts:199</code>（现在硬编码 <code>"default"</code>）</td></tr>
-    <tr><td>加"重新生成"按钮</td><td>复用 <code>193-202</code>，但 <code>conversationHistory</code> 要砍掉最后两条</td></tr>
-    <tr><td>历史改由服务端查库</td><td>删 <code>chat-store.ts:200</code>，改 <code>chatService.ts</code> 的 <code>toModelMessages()</code> 调用处</td></tr>
-    <tr><td>加/改 SSE 事件</td><td>服务端 <code>handleChunk()</code> + <code>types/chat/index.ts</code> + store 的 switch，<strong>三处必须同时改</strong></td></tr>
-    <tr><td>改 UI 展示</td><td><code>chat-message.tsx</code>（能显示什么取决于事件里带了哪些字段）</td></tr>
-    <tr><td>调循环上限</td><td><code>chatService.ts</code> 顶部的 <code>MAX_STEPS</code></td></tr>
-  </table>
-
-  <h3>SSE 事件类型</h3>
-  <table>
-    <tr><th style="width:120px">事件</th><th>载荷</th></tr>
-    <tr><td><code>text</code></td><td><code>{ content: string }</code> — 流式文字增量</td></tr>
-    <tr><td><code>tool-call</code></td><td><code>{ toolCallId, toolName, args, step?, thought? }</code> — AI 发起工具调用（step 用于界面按轮分组）</td></tr>
-    <tr><td><code>tool-result</code></td><td><code>{ toolCallId, toolName, result, confidence?, latencyMs? }</code> — 工具执行成功</td></tr>
-    <tr><td><code>tool-error</code></td><td><code>{ toolCallId, toolName, error, step? }</code> — 工具执行失败</td></tr>
-    <tr><td><code>reflection</code></td><td><code>{ step, content }</code> — 结果自检发现问题，界面显示琥珀色告示</td></tr>
-    <tr><td><code>done</code></td><td><code>{ finishReason }</code> — 流结束（整圈只发一次，不是每轮）</td></tr>
-    <tr><td><code>error</code></td><td><code>{ error: string }</code> — 流异常</td></tr>
-  </table>
-
-  <h3>Agent Trace</h3>
-  <p>trace 字段直接挂在 <code>ToolCallRecord</code> 上，随 <code>messages.tool_calls</code>（JSONB）一起落库——<strong>零迁移、零新增列</strong>，刷新后仍可回放：</p>
-<pre><code>interface ToolCallRecord {
-  // ...原有字段
-  step?: number;        // 第几轮（同轮并行调用共享）
-  confidence?: number;  // 工具自报可信度
-  latencyMs?: number;   // 工具自报耗时
-  thought?: string;     // 调这个工具之前模型说了什么
-  reflection?: string;  // 这一轮结果自检的结论
-}</code></pre>
-  <p>前端 <code>chat-message.tsx</code> 按 <code>step</code> 分组渲染成「第 N 轮」区块（只有一轮时不显示标题），并展示模型的思考、工具可信度、以及反思告示。</p>
 </div>
 
-<!-- ========== 9. State ========== -->
+<!-- ========== 10. State & Summary ========== -->
 <div class="card" id="state">
-  <h2><span>🗄️</span>九、状态管理</h2>
-  <p>使用 <strong>Zustand vanilla store</strong>，通过 React Context 注入。五种加载状态各自独立，互不干扰：</p>
-
-  <table>
-    <tr><th style="width:180px">状态</th><th>谁设置</th><th>影响范围</th></tr>
-    <tr><td><code>isLoading</code></td><td><code>loadConversations()</code></td><td>侧栏 loading spinner</td></tr>
-    <tr><td><code>isCreating</code></td><td><code>createConversation()</code></td><td>"新对话"按钮 disabled + spinner</td></tr>
-    <tr><td><code>isDeleting</code></td><td><code>deleteConversation()</code></td><td>"新对话"按钮 disabled（防并发）</td></tr>
-    <tr><td><code>isSending</code></td><td><code>sendMessage()</code></td><td>输入框 disabled + "AI正在思考..."</td></tr>
-    <tr><td><code>isLoadingMessages</code></td><td><code>loadMessages()</code></td><td>聊天区 loading，阻止切换对话</td></tr>
-  </table>
-
-  <h3>消息存储</h3>
-  <table>
-    <tr><th style="width:200px">表</th><th>内容</th></tr>
-    <tr><td><code>conversations</code></td><td>对话元数据：id, user_id, title, model, agent_id, 时间戳</td></tr>
-    <tr><td><code>messages</code></td><td>消息：id, conversation_id, role, content, tool_calls (JSONB), created_at</td></tr>
-    <tr><td><code>conversation_summaries</code></td><td>摘要：id, conversation_id, summary_text, message_count</td></tr>
-  </table>
-  <div class="tip green">消息存储在 Supabase，dev/prod 共用同一数据库时自动同步。</div>
-</div>
-
-<!-- ========== 10. Title & Summary ========== -->
-<div class="card" id="title">
-  <h2><span>✏️</span>十、标题生成 & 摘要</h2>
-
-  <h3>标题自动生成</h3>
-  <p>首次对话流结束后，调用 <code>generateText()</code>（共享 deepseek 客户端）根据用户问题生成 5-20 字标题，存入 Supabase。客户端 5 秒后 <code>loadConversations()</code> 拿到。<strong>兜底</strong>：API 失败时用用户问题前 20 字。</p>
-
-  <h3>手动编辑标题</h3>
-  <p>hover 对话项时标题右边出现 ✏️ 图标，点击 inline 编辑，Enter 保存 / Escape 取消，<code>PATCH /api/chat/conversations/[id]</code> 持久化。</p>
-
-  <h3>反思（Reflect）</h3>
-  <p>文件：<code>src/services/agentReflection.ts</code>。每一轮工具结果回填之后，检查它们的质量：</p>
+  <h2><span>🗄️</span>十、状态管理与长对话摘要</h2>
   <ul>
-    <li><code>success === false</code> → 报出错误码，并按 <code>error.retryable</code> 区分「换参数重试可能有帮助」还是「同样的参数重试不会有帮助」</li>
-    <li><code>metadata.confidence &lt; 0.8</code> → 报出「可信度低，可能不相关或信息不足」</li>
+    <li><strong>Zustand Vanilla Store（<code>src/stores/chat/chat-store.ts</code>）</strong>：统一管理访客态（<code>guest: true</code>，不建会话、直连 <code>/api/ask</code>）与登录态（乐观消息上屏、会话列表同步、标题重命名）。SSE 帧切分与事件归并独立封装在 <code>src/stores/chat/stream.ts</code>。</li>
+    <li><strong>长对话自动摘要（<code>src/services/summaryService.ts</code>）</strong>：单会话满 20 条消息后异步触发，复用 <code>resolveApiConfig()</code> 当前模型将前半程历史压缩写入 <code>conversation_summaries</code> 表，不阻塞当前流式输出。</li>
   </ul>
-  <p>有问题就作为一条 <code>user</code> 消息追加进上下文，模型据此决定换关键词重试还是诚实收尾。</p>
-  <div class="tip green"><strong>刻意不做成额外的 LLM 调用。</strong>每轮都让模型自检会让 token 成本翻倍，而工具早就把判断依据放进了 <code>metadata</code>——确定性的活不该交给模型。</div>
-  <div class="tip"><strong>已删除：</strong>早期的 <code>generateForcedReply()</code>。它是在「循环转不起来」时用第二次不带工具的调用硬补答案的补丁，副作用是把状态文字重复输出一遍。循环修好后整个删掉了；现在只在步数安全网触发时才有 <code>streamFinalAnswer()</code>。</div>
-
-  <h3>长对话摘要</h3>
-  <p><strong>触发条件：</strong>对话消息数达到 20 条时自动触发。使用 <code>summaryService.ts</code>（原始 OpenAI SDK 指向 DeepSeek）摘要前半段历史，存入 <code>conversation_summaries</code> 表。fire-and-forget 执行，不阻塞流式响应。</p>
 </div>
 
-<!-- ========== 11. Env ========== -->
+<!-- ========== 11. RBAC ========== -->
+<div class="card" id="rbac">
+  <h2><span>🛡️</span>十一、认证与 RBAC 权限模型</h2>
+  <table>
+    <tr><th style="width:200px">层级</th><th>规则说明</th></tr>
+    <tr><td>超级管理员</td><td><code>users.user_type = 'admin'</code>，通过所有权限校验；不可通过前端或公开 API 创建，<code>role_super_admin</code> 亦禁止分配给普通账号。</td></tr>
+    <tr><td>普通 CMS 用户</td><td><code>users.user_type = 'user'</code>，实际权限取其已分配全部角色的 <code>module:action</code> 并集。</td></tr>
+    <tr><td>超管专属路由</td><td><code>SUPER_ADMIN_ONLY_ROUTES = ["/cms/models", "/cms/knowledge"]</code>（涉及外部模型密钥与公开知识库），由中间件、侧边栏以及 <code>/api/ai-providers</code>、<code>/api/knowledge</code> 服务端双重强校验。</td></tr>
+    <tr><td>同级保护</td><td>普通管理员不可修改或删除超级管理员及其他同级管理员账号，角色变更仅限超管操作。</td></tr>
+  </table>
+</div>
+
+<!-- ========== 12. Env ========== -->
 <div class="card" id="env">
-  <h2><span>🔧</span>十一、环境变量</h2>
+  <h2><span>🔧</span>十二、环境变量（<code>.env.example</code>）</h2>
   <table>
-    <tr><th style="width:280px">变量</th><th style="width:60px">必须</th><th>用途</th></tr>
-    <tr><td><code>DEEPSEEK_API_KEY</code></td><td><span class="badge badge-core">是</span></td><td>DeepSeek API 密钥</td></tr>
-    <tr><td><code>DEEPSEEK_BASE_URL</code></td><td>否</td><td>默认 <code>https://api.deepseek.com/v1</code></td></tr>
-    <tr><td><code>JWT_SECRET</code></td><td><span class="badge badge-core">是</span></td><td>JWT 签名密钥</td></tr>
-    <tr><td><code>NEXT_PUBLIC_SUPABASE_URL</code></td><td><span class="badge badge-core">是</span></td><td>Supabase 项目 URL</td></tr>
-    <tr><td><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></td><td><span class="badge badge-core">是</span></td><td>Supabase 匿名密钥</td></tr>
-    <tr><td><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td><span class="badge badge-core">是</span></td><td>绕过 RLS，仅服务端</td></tr>
+    <tr><th style="width:280px">变量名</th><th style="width:80px">必填</th><th>用途</th></tr>
+    <tr><td><code>NEXT_PUBLIC_SUPABASE_URL</code></td><td><span class="badge badge-core">是</span></td><td>Supabase 项目地址</td></tr>
+    <tr><td><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></td><td><span class="badge badge-core">是</span></td><td>Supabase 匿名公钥</td></tr>
+    <tr><td><code>SUPABASE_SERVICE_ROLE_KEY</code></td><td><span class="badge badge-core">是</span></td><td>Supabase 服务端管理密钥（严禁泄露至客户端或日志）</td></tr>
+    <tr><td><code>JWT_SECRET</code></td><td><span class="badge badge-core">是</span></td><td>CMS 会话 JWT 签名密钥</td></tr>
+    <tr><td><code>NEXT_PUBLIC_PASSWORD_SALT</code></td><td><span class="badge badge-core">是</span></td><td>登录密码前端 SHA-256 预哈希盐值</td></tr>
+    <tr><td><code>DEEPSEEK_API_KEY</code> / <code>DEEPSEEK_BASE_URL</code></td><td>否</td><td>聊天模型兜底配置（<code>/cms/models</code> 未启用任何数据库平台时生效）</td></tr>
+    <tr><td><code>RAG_EMBEDDING_BASE_URL</code> / <code>MODEL</code> / <code>API_KEY</code> / <code>RAG_MIN_SCORE</code></td><td>否</td><td>知识库 1024 维向量兜底配置（优先在 <code>/cms/knowledge</code> 可视化配置）</td></tr>
   </table>
-</div>
-
-<!-- ========== 12. Patterns ========== -->
-<div class="card" id="patterns">
-  <h2><span>📐</span>十二、开发模式</h2>
-
-  <h3>添加新 Tool</h3>
-  <ol class="steps">
-    <li>建目录 <code>src/tools/myTool/myTool.tool.ts</code>，用 <code>tool({...})</code> 定义</li>
-    <li>返回值统一包成 <code>ToolResult&lt;T&gt;</code>（<code>src/tools/types.ts</code>）——<strong>务必带上 <code>metadata.confidence</code></strong>，否则反思步骤无从判断结果好坏</li>
-    <li>加入 <code>src/tools/index.ts</code> 的 <code>tools</code> 导出对象</li>
-    <li>更新 system prompt（<code>src/config/agents.ts</code>）说明这个能力</li>
-    <li>写单测，需要 cheerio 等 Node 库时加 <code>@jest-environment node</code></li>
-  </ol>
-
-  <h3>添加新 Agent</h3>
-  <ol class="steps">
-    <li>在 <code>src/config/agents.ts</code> 的 <code>agents</code> 数组中添加配置</li>
-    <li>Agent 自动出现在侧栏 — 无需 UI 改动</li>
-  </ol>
-
-  <h3>添加新 API 路由</h3>
-  <ol class="steps">
-    <li>在 <code>src/app/api/</code> 创建路由</li>
-    <li>用 <code>requireAuth()</code> 保护</li>
-    <li>Zod 校验 + 统一 JSON 响应</li>
-  </ol>
-
-  <h3>数据库规范</h3>
-  <ul>
-    <li>始终通过 service 层操作，不直接调 Supabase</li>
-    <li><code>supabase-admin</code> 仅在需要绕过 RLS 时使用</li>
-    <li>DB 字段 snake_case，TS 接口 camelCase</li>
-  </ul>
 </div>
 
 <!-- ========== 13. Testing ========== -->
 <div class="card" id="testing">
-  <h2><span>🧪</span>十三、测试</h2>
-  <p><strong>关键要求：每个新功能或修复必须有通过测试后才能标记完成。</strong></p>
-
-  <h3>测试套件</h3>
-  <table>
-    <tr><th style="width:200px">套件</th><th style="width:180px">命令</th><th>覆盖范围</th></tr>
-    <tr>
-      <td>后端单元/集成测试</td>
-      <td><code>npm run test:jest</code></td>
-      <td>API 路由、服务层、工具函数（<code>src/__tests__/</code>）</td>
-    </tr>
-    <tr>
-      <td>前端冒烟测试</td>
-      <td><code>npm run test:playwright:smoke</code></td>
-      <td>核心页面加载、基本导航（@smoke 标签）</td>
-    </tr>
-    <tr>
-      <td>E2E 测试</td>
-      <td><code>npm run test:playwright:e2e</code></td>
-      <td>完整业务流程、用户操作链路</td>
-    </tr>
-    <tr>
-      <td>全部测试</td>
-      <td><code>npm run test:all</code></td>
-      <td>提交前运行以上全部</td>
-    </tr>
-  </table>
-
-  <h3>测试工作流</h3>
+  <h2><span>🧪</span>十三、测试与交付规范</h2>
   <ol class="steps">
-    <li>为新代码编写/更新测试</li>
-    <li>运行 <code>npm run test:jest</code> — 必须通过</li>
-    <li>运行 <code>npm run test:playwright:smoke</code> — 必须通过</li>
-    <li>运行 <code>npm run test:playwright:e2e</code> — 必须通过</li>
-    <li>修复所有失败后重新运行，直到全部通过</li>
+    <li>修改用户、角色或超管专属接口（如 <code>/api/knowledge</code>、<code>/api/ai-providers</code>）时，单元测试必须同时覆盖<strong>允许（200）</strong>与<strong>拒绝（401 / 403）</strong>两类用例，测试数据统一使用 <code>ghp_</code> 前缀。</li>
+    <li>对所有改动源码执行 <code>npx eslint &lt;文件&gt;</code> 与 <code>npx prettier --check &lt;文件&gt;</code>（双引号、分号、2 空格缩进、120 列宽、单函数圈复杂度 ≤ 10、单文件有效代码 ≤ 300 行）。</li>
+    <li>每次完成工作后运行 <code>npm run build</code> 检查严格类型与静态生成；提交前运行 <code>npm run test:all</code>（Playwright 默认在 3100/3101 端口启动独立站点与本地只读 Supabase Mock，与 3000 开发端口互不干扰）。</li>
   </ol>
-
-  <div class="tip important">
-    <strong>提交前必须运行 <code>npm run test:all</code></strong>，全部通过才能提交。
-  </div>
 </div>
 
 <!-- ========== 14. Core Files ========== -->
 <div class="card" id="files">
-  <h2><span>🗂️</span>十四、核心文件</h2>
+  <h2><span>🗂️</span>十四、核心文件速查</h2>
   <table>
-    <tr><th style="width:320px">文件</th><th>作用</th></tr>
-    <tr><td><code>src/lib/ai-client.ts</code></td><td>DeepSeek 客户端（懒加载 + Proxy）</td></tr>
-    <tr><td><code>src/services/chatService.ts</code></td><td>streamText + SSE + 标题 + forced reply + 摘要触发</td></tr>
-    <tr><td><code>src/tools/</code></td><td>Tool 实现，每工具一个目录（<strong>新增工具改这里</strong>）+ <code>types.ts</code> 统一返回结构</td></tr>
-    <tr><td><code>src/services/agentReflection.ts</code></td><td>反思步骤：消费 <code>metadata.confidence</code> / <code>error.retryable</code>，自检工具结果质量</td></tr>
-    <tr><td><code>src/services/searchService.ts</code></td><td>Bing + DuckDuckGo 搜索实现</td></tr>
-    <tr><td><code>src/services/messageService.ts</code></td><td>消息 CRUD</td></tr>
-    <tr><td><code>src/services/conversationService.ts</code></td><td>对话 CRUD</td></tr>
-    <tr><td><code>src/services/summaryService.ts</code></td><td>长对话摘要 (20 条触发)</td></tr>
-    <tr><td><code>src/config/agents.ts</code></td><td>Agent 配置（<strong>新增 Agent 改这里</strong>）</td></tr>
-    <tr><td><code>src/stores/chat/chat-store.ts</code></td><td>Zustand store（SSE 消费 + API 持久化）</td></tr>
-    <tr><td><code>src/components/chat/chat-message.tsx</code></td><td>消息渲染（Markdown + ToolCallBubble）</td></tr>
-    <tr><td><code>src/components/chat/chat-sidebar.tsx</code></td><td>对话列表 + Agent 选择器</td></tr>
-    <tr><td><code>src/components/chat/conversation-item.tsx</code></td><td>对话项（可编辑标题）</td></tr>
-    <tr><td><code>src/app/api/chat/route.ts</code></td><td>POST /api/chat — SSE endpoint</td></tr>
-    <tr><td><code>src/app/api/chat/conversations/[id]/route.ts</code></td><td>DELETE + PATCH 对话</td></tr>
-    <tr><td><code>src/app/api/chat/conversations/[id]/messages/route.ts</code></td><td>GET 消息列表</td></tr>
+    <tr><th style="width:340px">文件路径</th><th>职责</th></tr>
+    <tr><td><code>supabase/init.sql</code> &amp; <code>supabase/migrations/</code></td><td>数据库全量初始化脚本与增量迁移（含 <code>pgvector</code> 1024 维 HNSW 与 RPC）</td></tr>
+    <tr><td><code>src/app/api/chat/route.ts</code></td><td>登录对话入口：按意图分流至「问作者」或「通用 AI」</td></tr>
+    <tr><td><code>src/services/chatService.ts</code> &amp; <code>agentReflection.ts</code></td><td>手写 ReAct 循环、工具调度、结果可信度反思与消息落库</td></tr>
+    <tr><td><code>src/services/aiProviderService.ts</code></td><td>聊天模型平台 CRUD 与运行时动态解析</td></tr>
+    <tr><td><code>src/services/embeddingConfigService.ts</code></td><td>知识库 1024 维 Embedding 配置读写、脱敏与 DB/ENV 回退解析</td></tr>
+    <tr><td><code>src/services/knowledge.ts</code> &amp; <code>knowledge-storage.ts</code></td><td>Markdown 切分、1024 维向量请求、一键重建索引与 <code>pgvector</code> RPC 检索</td></tr>
+    <tr><td><code>src/services/author-answer.ts</code></td><td>「问作者」带引用流式回答与访客固定回复隔离</td></tr>
+    <tr><td><code>src/app/(main)/cms/knowledge/page.tsx</code></td><td>个人知识库后台：Embedding 可视化配置、测活、一键重建与 Markdown 发布</td></tr>
+    <tr><td><code>src/app/(main)/cms/models/page.tsx</code></td><td>聊天模型平台可视化配置与连通性测试</td></tr>
+    <tr><td><code>src/tools/index.ts</code></td><td>联网调研工具导出入口（<code>webSearch</code> / <code>fetchWebPage</code> / <code>research</code>）</td></tr>
   </table>
 </div>
 
