@@ -27,17 +27,23 @@ const suggestions = [
   { label: "教育背景", icon: GraduationCap, question: "你的教育背景是什么？" },
   { label: "AI 工作站", icon: Gem, question: "你是怎么开发 Sapphire Studio 的？" },
 ];
-const modes = { auto: "自动", author: "问作者", assistant: "通用 AI" };
+const modes = new Map<ChatTarget, string>([
+  ["auto", "自动"],
+  ["author", "问作者"],
+  ["assistant", "通用 AI"],
+]);
+
 function requiresLogin(guest: boolean, mode: ChatTarget, text: string, author: boolean) {
   return guest && (mode === "assistant" || Boolean(text.trim() && !author));
 }
 export function ChatInput({ empty }: { empty: boolean }) {
   const [text, setText] = useState("");
-  const [mode, setMode] = useState<ChatTarget>("auto");
+  const guest = useChatStore((s) => s.guest);
+  const defaultMode = useChatStore((s) => (s.guest ? "author" : "auto"));
+  const [mode, setMode] = useState<ChatTarget>(defaultMode);
   const [menu, setMenu] = useState(false);
   const [ideas, setIdeas] = useState(false);
   const ref = useRef<HTMLTextAreaElement>(null);
-  const guest = useChatStore((s) => s.guest);
   const previous = useChatStore((s) => s.currentMessages.filter((m) => m.role === "user").at(-1)?.content);
   const busy = useChatStore((s) => s.isCreating || s.isSending || s.isLoadingMessages);
   const send = useChatStore((s) => s.sendMessage);
@@ -53,15 +59,15 @@ export function ChatInput({ empty }: { empty: boolean }) {
   useEffect(() => {
     function fill(e: Event) {
       setText((e as CustomEvent<string>).detail);
-      setMode("auto");
+      setMode(defaultMode);
       ref.current?.focus();
     }
     window.addEventListener("studio-question", fill);
     return () => window.removeEventListener("studio-question", fill);
-  }, []);
+  }, [defaultMode]);
   function choose(q: string) {
     setText(q);
-    setMode("auto");
+    setMode(defaultMode);
     setIdeas(false);
     ref.current?.focus();
   }
@@ -133,12 +139,12 @@ export function ChatInput({ empty }: { empty: boolean }) {
           <Popover open={menu} onOpenChange={setMenu}>
             <PopoverTrigger asChild>
               <button type="button" className="mode-button">
-                {modes[mode]}
+                {modes.get(mode)}
                 <ChevronDown size={15} />
               </button>
             </PopoverTrigger>
             <PopoverContent className="studio-options" align="end">
-              {(Object.keys(modes) as ChatTarget[]).map((key) => (
+              {Array.from(modes, ([key, label]) => (
                 <button
                   key={key}
                   type="button"
@@ -147,7 +153,7 @@ export function ChatInput({ empty }: { empty: boolean }) {
                     setMenu(false);
                   }}
                 >
-                  {modes[key]}
+                  {label}
                   {key === mode && <Check size={16} className="ml-auto" />}
                 </button>
               ))}

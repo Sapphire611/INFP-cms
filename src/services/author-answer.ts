@@ -8,8 +8,23 @@ import type { ChatStreamEvent } from "@/types/chat";
 
 type AnswerMode = "local" | "ai";
 
+function guestSmallTalk(question: string) {
+  const message = question
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\s，,。.!?~～👋]/gu, "");
+  if (/^(你好|您好|哈喽|嗨|hi|hello|hey|早上好|晚上好|下午好)[呀啊哇嘛吗]*$/.test(message) || question === "👋")
+    return "你好呀 👋 我是 Sapphire611，很高兴认识你！想先听听我做过的项目，还是聊聊我的工作经历？";
+  if (/^(在吗|在不在|有人吗|在么)$/.test(message)) return "在呢！想聊点什么？";
+  if (/^(\d+|test|测试|试试|测试一下)$/.test(message)) return "收到啦 👋 想试试的话，可以问我「你做过哪些项目？」";
+  if (/^(谢谢|谢谢你|多谢|感谢|thanks|thankyou)[啦呀啊]*$/.test(message)) return "不客气呀，很高兴能帮到你！";
+  if (/^(再见|拜拜|bye|下次见)$/.test(message)) return "下次见，祝你今天过得愉快！";
+}
+
 // 访客固定文案来自 docs/sapphire611-rag.md，随代码部署。
 function guestReply(question: string) {
+  const greeting = guestSmallTalk(question);
+  if (greeting) return greeting;
   if (/工作经历|履历|工作经验/.test(question))
     return [
       "我在上海做全栈开发，有三段工作经历。",
@@ -25,11 +40,11 @@ function guestReply(question: string) {
     return "我用 Next.js、React、TypeScript 和 Supabase 开发了 Sapphire Studio，通过 Vercel AI SDK 接入 DeepSeek，用 SSE 流式返回回答。";
   if (/技术栈|擅长|TypeScript|Node\.js/i.test(question))
     return "我主要用 TypeScript 和 Node.js 做开发，Web 前端用 Vue 和 React，桌面应用用 Electron。";
-  if (/个人项目|哪些项目|作品/.test(question))
+  if (/个人项目|哪些项目|作品|^项目[？?。！!]*$/.test(question))
     return "我做了两个个人项目。bigImgPin 是用 Rust 和 Tauri 开发的离线大图浏览与标注工具。Sapphire Studio 是带 CMS 后台的 AI 工作站。";
   if (/你是谁|介绍.*自己/.test(question))
     return "我是 Sapphire611，在上海做全栈开发，做过智能会议系统、车联网升级平台和工业缺陷复判软件。";
-  return "我暂时没有这方面的公开资料。你可以问问我的工作经历、个人项目、技术栈或教育背景。";
+  return "这个话题我还没在这里聊过。要不要听听我是怎么做出这个 AI 工作站的？";
 }
 
 async function findAuthorInfo(

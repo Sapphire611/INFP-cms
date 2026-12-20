@@ -8,10 +8,26 @@ test("anonymous visitors get fixed work history @smoke", async ({ page }) => {
   await expect(page.getByText(/深视光拓/).first()).toBeVisible();
 });
 
+test("guests can greet the author without choosing a mode @smoke", async ({ page }) => {
+  await page.goto("/chat");
+  await expect(page.locator(".mode-button")).toHaveText("问作者");
+  const input = page.getByLabel("你的问题");
+  for (const [message, reply] of [
+    ["你好", "你好呀"],
+    ["1", "收到啦"],
+  ]) {
+    await input.fill(message);
+    await input.press("Enter");
+    await expect(page.getByText(reply, { exact: false })).toBeVisible();
+  }
+});
+
 test("mobile visitors can switch intent without exposing private chat @smoke", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/chat");
   const input = page.getByLabel("你的问题");
+  await page.locator(".mode-button").filter({ hasText: "问作者" }).click();
+  await page.getByRole("button", { name: "自动", exact: true }).click();
   await input.fill("你能帮我写代码吗？");
   await expect(page.getByText("登录使用通用 AI")).toBeVisible();
   await expect(page.getByRole("button", { name: "提问", exact: true })).toBeDisabled();
@@ -21,6 +37,7 @@ test("mobile visitors can switch intent without exposing private chat @smoke", a
   await page.getByRole("button", { name: "打开菜单" }).click();
   await page.locator("aside").getByText("你的教育背景是什么？").click();
   await expect(input).toHaveValue("你的教育背景是什么？");
+  await expect(page.locator(".mode-button")).toHaveText("问作者");
 });
 test("anonymous visitors cannot manage knowledge", async ({ request }) => {
   expect((await request.get("/api/knowledge")).status()).toBe(401);
