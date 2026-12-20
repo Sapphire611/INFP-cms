@@ -1,24 +1,69 @@
 .studio {
-  --canvas: #fff;
-  --rail: #f0f4f9;
-  --ink: #202124;
-  --secondary: #58616d;
-  --pill: #f1f4f9;
-  --hover: #dfe6f0;
+  --canvas: #e3f4ffb8;
+  --rail: #edf8fff2;
+  --ink: #09294b;
+  --secondary: #294e70;
+  --pill: #f9fdfff2;
+  --hover: #bde3fbbd;
+  --edge: #477fab4a;
+  --action: #1061a9;
+  --on-action: white;
+  --bubble: #c1e5ff;
+  --reading: #eef8fff2;
+  --card-foreground: var(--ink);
+  --muted-foreground: var(--secondary);
   display: flex;
   height: 100dvh;
   overflow: hidden;
   color: var(--ink);
   background: var(--canvas);
+
   font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
 }
-.dark .studio {
-  --canvas: #111214;
-  --ink: #ededf1;
-  --rail: #1f1f1f;
-  --secondary: #b8bbc4;
-  --pill: #232528;
-  --hover: #34363a;
+.dark .studio,
+.studio.dark {
+  --canvas: #02132e54;
+  --ink: #f0f8ff;
+  --rail: #06152ce8;
+  --secondary: #c2dcf5;
+  --pill: #0c2545e8;
+  --hover: #4589be42;
+  --edge: #9cdfff40;
+  --action: #bdeaff;
+  --on-action: #082651;
+  --bubble: #164472;
+  --reading: #04132bea;
+}
+.studio:has(.studio-main[data-empty="false"]) {
+  background-color: var(--reading);
+}
+.studio-bubble {
+  background: var(--bubble);
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio {
+    transition: background-color 450ms;
+    animation: studio-enter 440ms ease-out;
+  }
+  .studio-main[data-empty="true"] .studio-compose > :not(.studio-collage) {
+    animation: compose-enter 520ms cubic-bezier(0.18, 0.75, 0.25, 1) both;
+  }
+}
+@keyframes studio-enter {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes compose-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .studio button:not(:disabled),
 .studio-options button {
@@ -39,6 +84,7 @@
     sans-serif;
   color: var(--ink);
   background: var(--rail);
+  box-shadow: 1px 0 var(--edge);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -229,13 +275,13 @@
   letter-spacing: -1.2px;
 }
 .studio-greeting span {
-  background: linear-gradient(100deg, #4285ed, #7558dd 60%, #bb63bc);
+  background: linear-gradient(100deg, #004980, #0869a5);
   background-clip: text;
   color: transparent;
   font-weight: 600;
 }
 .dark .studio-greeting span {
-  background-image: linear-gradient(100deg, #77bbff, #b8a3ff, #ffa1dc);
+  background-image: linear-gradient(100deg, #d4f5ff, #67ceff 55%, #76abff);
 }
 .studio-greeting p {
   color: var(--secondary);
@@ -243,8 +289,8 @@
   margin: 13px auto 23px;
 }
 .studio-greeting button {
-  background: var(--ink);
-  color: var(--canvas);
+  background: var(--action);
+  color: var(--on-action);
   padding: 10px 24px;
   font-size: 14px;
   border-radius: 50px;
@@ -258,12 +304,14 @@
   padding: 12px 13px;
   min-height: 66px;
   background: var(--pill);
-  box-shadow: 0 1px 2px #00000008;
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 12px 36px #02163026;
   transition: box-shadow 0.2s;
 }
 .studio-pill:focus-within {
   box-shadow:
-    0 0 0 2px #799fe75c,
+    0 0 0 2px #72ccffad,
     0 9px 30px #1f498811;
 }
 .studio-pill textarea {
@@ -289,8 +337,8 @@
   color: var(--secondary);
 }
 .studio-send {
-  background: #245fd4;
-  color: #fff;
+  background: var(--action);
+  color: var(--on-action);
 }
 .studio-send:disabled {
   background: var(--hover);
@@ -310,7 +358,7 @@
 }
 .route-note a,
 .route-note button {
-  color: #5088ee;
+  color: var(--action);
   text-decoration: underline;
 }
 .studio-suggestions button,
@@ -335,6 +383,13 @@
 }
 .studio-options button:hover {
   background: var(--accent);
+}
+body:has(.studio.dark) .studio-options,
+.dark .studio-options {
+  background: #0c2545;
+  color: #f0f8ff;
+  border-color: #9cdfff40;
+  --accent: #164472;
 }
 .studio-collage {
   position: absolute;

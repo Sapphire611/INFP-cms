@@ -6,8 +6,7 @@ import { verify } from "jsonwebtoken";
 
 import type { JWTPayload } from "@/lib/jwt";
 
-import styles from "./landing.module.css";
-import ParticleCore from "./particle-core";
+import styles from "../landing.module.css";
 
 async function getAuthPayload(): Promise<JWTPayload | null> {
   try {
@@ -42,9 +41,6 @@ export default async function LandingPage() {
         </nav>
       </header>
       <main>
-        <div className={styles.scene} aria-hidden="true">
-          <ParticleCore />
-        </div>
         <h1>
           Sapphire <span>Studio</span>
         </h1>
@@ -53,7 +49,7 @@ export default async function LandingPage() {
           <br className={styles.break} />
           欢迎来到我的 AI 工作站。
         </p>
-        <Link className={styles.start} href="/chat">
+        <Link className={styles.start} href="/chat" prefetch>
           开始对话
           <svg
             width="21"

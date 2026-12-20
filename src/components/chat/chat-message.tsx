@@ -217,7 +217,7 @@ function MessageBody({ message }: ChatMessageProps) {
         <Card
           className={`px-3 py-2 ${
             isUser
-              ? "dark:bg-muted rounded-[22px] border-none bg-[#e9eef6] !px-5 !py-3 shadow-none"
+              ? "studio-bubble rounded-[22px] border-none !px-5 !py-3 shadow-none"
               : "border-none bg-transparent !px-1 shadow-none"
           }`}
         >

@@ -7,20 +7,24 @@ import { Menu, Search, SquarePen, LayoutDashboard, LogIn, PanelLeft, CircleUserR
 
 import { ChatSidebar } from "@/components/chat/chat-sidebar";
 import { AccountSwitcher } from "@/components/sidebar/account-switcher";
+import { cn } from "@/lib/utils";
 import { useChatStore } from "@/stores/chat";
 
 import { ChatSearchDialog } from "./chat-search-dialog";
 import { ThemeSettings } from "./theme-settings";
 
 export function ChatHeader({
+  defaultOcean,
   guest,
   cmsHref,
   children,
 }: {
+  defaultOcean: boolean;
   guest: boolean;
   cmsHref: string | null;
   children: ReactNode;
 }) {
+  const [useOceanDefault, setUseOceanDefault] = useState(defaultOcean);
   const [expanded, setExpanded] = useState(true);
   const [drawer, setDrawer] = useState(false);
   const [search, setSearch] = useState(false);
@@ -40,7 +44,7 @@ export function ChatHeader({
   }
   return (
     <div
-      className="studio"
+      className={cn("studio", { dark: useOceanDefault })}
       data-wide={expanded}
       data-open={drawer}
       onKeyDown={(e) => {
@@ -113,7 +117,7 @@ export function ChatHeader({
           ) : (
             <AccountSwitcher compact />
           )}
-          <ThemeSettings />
+          <ThemeSettings useOceanDefault={useOceanDefault} onChoose={() => setUseOceanDefault(false)} />
         </div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -132,7 +136,7 @@ export function ChatHeader({
           <div className="ml-auto flex items-center gap-3">
             {guest ? (
               <Link
-                className="inline-flex items-center gap-2 rounded-full bg-[#c4d8ff] px-5 py-2.5 text-sm font-medium text-[#102958] hover:bg-[#aecbff]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#bdeaff] px-5 py-2.5 text-sm font-medium text-[#102958] hover:bg-[#99ceff]"
                 href="/login"
               >
                 <LogIn size={16} />

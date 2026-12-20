@@ -6,8 +6,8 @@ import { setCookie } from "@/lib/cookie-actions";
 import { updateThemeMode } from "@/lib/theme-utils";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
-export function ThemeSettings() {
-  const dark = usePreferencesStore((s) => s.themeMode === "dark");
+export function ThemeSettings({ useOceanDefault, onChoose }: { useOceanDefault: boolean; onChoose: () => void }) {
+  const dark = usePreferencesStore((s) => useOceanDefault || s.themeMode === "dark");
   const setThemeMode = usePreferencesStore((s) => s.setThemeMode);
   const label = dark ? "切换到浅色模式" : "切换到深色模式";
 
@@ -15,6 +15,7 @@ export function ThemeSettings() {
     const next = dark ? "light" : "dark";
     updateThemeMode(next);
     setThemeMode(next);
+    onChoose();
     await setCookie("theme_mode", next);
   }
 

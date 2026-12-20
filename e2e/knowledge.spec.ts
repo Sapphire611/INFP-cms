@@ -56,6 +56,7 @@ test("personal cards fill the composer and the rail footer stays aligned", async
 
 test("chat theme switches directly and survives reload @smoke", async ({ page }) => {
   await page.goto("/chat");
+  await page.getByRole("button", { name: "切换到浅色模式" }).click();
   await page.getByRole("button", { name: "切换到深色模式" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await expect
@@ -65,4 +66,15 @@ test("chat theme switches directly and survives reload @smoke", async ({ page })
   await page.getByRole("button", { name: "切换侧栏" }).click();
   await page.getByRole("button", { name: "切换到浅色模式" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
+});
+
+test("the Ocean background survives navigation into chat @smoke", async ({ page }) => {
+  await page.goto("/");
+  const scene = page.locator('[aria-hidden="true"] > div:has(canvas)');
+  await expect(scene).toBeVisible();
+  await scene.evaluate((el) => el.setAttribute("data-original", "true"));
+  await page.getByRole("link", { name: "开始对话" }).click();
+  await expect(page.getByLabel("你的问题")).toBeVisible();
+  await expect(scene).toHaveAttribute("data-original", "true");
+  await expect(page.getByRole("button", { name: "切换到浅色模式" })).toBeVisible();
 });
