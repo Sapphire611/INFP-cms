@@ -9,7 +9,7 @@
     "serve": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint src e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:jest": "jest",

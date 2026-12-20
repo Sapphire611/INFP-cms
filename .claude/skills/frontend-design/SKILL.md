@@ -12,6 +12,8 @@ metadata: {"clawdbot":{"emoji":"🖥️","requires":{"bins":[]},"os":["linux","d
 
 User needs web UI built. Agent handles landing pages, dashboards, forms, component libraries, and any frontend requiring production polish.
 
+Follow existing components and project dependencies. Stack suggestions apply only when the project leaves a choice open.
+
 ## Quick Reference
 
 | Topic | File |
@@ -92,8 +94,3 @@ This skill NEVER:
 ## Security & Privacy
 
 This skill is read-only guidance. No data is collected, sent, or stored.
-
-## Feedback
-
-- If useful: `clawhub star frontend`
-- Stay updated: `clawhub sync`

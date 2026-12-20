@@ -33,20 +33,20 @@
 
 ### Core AI Dependencies
 
-| Package | Version | Purpose |
-| --- | --- | --- |
-| `ai` | ^7.0.8 | Vercel AI SDK v7 — `streamText()`, `generateText()`, `tool()` |
-| `@ai-sdk/openai` | ^4.0.4 | OpenAI-compatible chat provider adapter (DeepSeek / GLM) |
-| `openai` | ^6.32.0 | Raw OpenAI SDK (used in `summaryService.ts` via `resolveApiConfig()`) |
+| Package          | Version | Purpose                                                               |
+| ---------------- | ------- | --------------------------------------------------------------------- |
+| `ai`             | ^7.0.8  | Vercel AI SDK v7 — `streamText()`, `generateText()`, `tool()`         |
+| `@ai-sdk/openai` | ^4.0.4  | OpenAI-compatible chat provider adapter (DeepSeek / GLM)              |
+| `openai`         | ^6.32.0 | Raw OpenAI SDK (used in `summaryService.ts` via `resolveApiConfig()`) |
 
 ### Chat Model / Provider (`/cms/models`)
 
 聊天用的平台和密钥在 **CMS「模型管理」（`/cms/models`）** 配置，不再只依赖环境变量：
 
-| 平台 | Base URL | 模型示例 | 凭证 |
-| --- | --- | --- | --- |
-| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-v4-flash`、`deepseek-v4-pro` | `apiKey` |
-| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.6`、`glm-4.5`、`glm-4-flash` | `apiKey` + 可选 `apiSecret`（拼成 `{key}.{secret}`） |
+| 平台     | Base URL                               | 模型示例                               | 凭证                                                 |
+| -------- | -------------------------------------- | -------------------------------------- | ---------------------------------------------------- |
+| DeepSeek | `https://api.deepseek.com/v1`          | `deepseek-v4-flash`、`deepseek-v4-pro` | `apiKey`                                             |
+| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.6`、`glm-4.5`、`glm-4-flash`    | `apiKey` + 可选 `apiSecret`（拼成 `{key}.{secret}`） |
 
 **解析顺序**（`aiProviderService.resolveApiConfig()`）：
 
@@ -73,30 +73,9 @@
    - 检索通过 `SECURITY INVOKER` + `service_role` 专属的 `match_knowledge_chunks` RPC 在 Postgres 内完成余弦相似度过滤与 Top-3 排序。
    - 切换或首次启用向量模型后，CMS 支持通过 `POST /api/knowledge`（`action: "reindex"`）对存量文档**一键重建向量索引**；存在未同步已发布文档或向量接口偶发故障时，自动平滑回退关键词检索。
 
-## Common Development Commands
+## Development
 
-```bash
-# Development
-npm run dev                    # Start development server (http://localhost:3000)
-npm run build                  # Production build (run after completing changes)
-npm run start                  # Start production server
-
-# Code Quality
-npm run lint                   # Run ESLint
-npm run format                 # Format code with Prettier
-npm run format:check           # Check Prettier formatting
-
-# Database
-# No `npm run init-db` script exists.
-# Fresh install: run `supabase/init.sql` in Supabase SQL Editor.
-# Incremental upgrades: apply scripts under `supabase/migrations/`.
-
-# Testing
-npm run test:jest              # Backend unit/integration tests
-npm run test:playwright:smoke  # Frontend smoke tests (@smoke)
-npm run test:playwright:e2e    # Full Playwright E2E suite
-npm run test:all               # All test suites (run before committing)
-```
+Follow [AGENTS.md](AGENTS.md) for repository rules, verification and commits. See [README.md](README.md) for local setup, database migrations and scripts.
 
 ## Architecture
 
@@ -177,11 +156,11 @@ src/
 
 Three web/research tools are actively exported in `src/tools/index.ts` and passed to `streamText()` (additional standalone tool modules `calculate`, `getCurrentTime`, and `getWeather` also live under `src/tools/` with unit tests). Every tool returns `ToolResult<T>` (`src/tools/types.ts`) containing `metadata { source, confidence, latencyMs }` and graded `error { code, message, retryable, fallback }`.
 
-| Tool | Source | Auth Required | Description |
-| --- | --- | --- | --- |
-| `research` | Search + parallel page extraction | No | Searches once and fetches the top 3 pages concurrently (`Promise.all`, 2500 chars each), deriving combined `confidence`. |
-| `webSearch` | Bing (primary) → DuckDuckGo (fallback) | No | Primary source is always Bing; DuckDuckGo serves as fallback (datacenter IPs hit DDG HTTP 202 anti-bot challenges if DDG is primary). |
-| `fetchWebPage` | Any public URL | No | Uses `cheerio` to strip scripts/nav and extract main text (8s timeout, `confidence: 0.85`). |
+| Tool           | Source                                 | Auth Required | Description                                                                                                                           |
+| -------------- | -------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `research`     | Search + parallel page extraction      | No            | Searches once and fetches the top 3 pages concurrently (`Promise.all`, 2500 chars each), deriving combined `confidence`.              |
+| `webSearch`    | Bing (primary) → DuckDuckGo (fallback) | No            | Primary source is always Bing; DuckDuckGo serves as fallback (datacenter IPs hit DDG HTTP 202 anti-bot challenges if DDG is primary). |
+| `fetchWebPage` | Any public URL                         | No            | Uses `cheerio` to strip scripts/nav and extract main text (8s timeout, `confidence: 0.85`).                                           |
 
 All `confidence` values are source-reliability priors (constants or result-count tiers) consumed by `src/services/agentReflection.ts` (`CONFIDENCE_FLOOR = 0.8`).
 
@@ -201,42 +180,35 @@ All `confidence` values are source-reliability priors (constants or result-count
 
 ### 3. SSE Event Types (`src/types/chat/index.ts`)
 
-| Event | Direction | Payload |
-| --- | --- | --- |
-| `sources` | Server → Client | `{ type: "sources", mode: string, hits: KnowledgeHit[] }` — 问作者命中的知识库引用片段 |
-| `text` | Server → Client | `{ type: "text", content: string }` |
-| `tool-call` | Server → Client | `{ type: "tool-call", toolCallId, toolName, args, step?, thought? }` |
-| `tool-result` | Server → Client | `{ type: "tool-result", toolCallId, toolName, result, confidence?, latencyMs? }` |
-| `tool-error` | Server → Client | `{ type: "tool-error", toolCallId, toolName, error, step? }` |
-| `reflection` | Server → Client | `{ type: "reflection", step, content }` |
-| `done` | Server → Client | `{ type: "done", finishReason }` |
-| `error` | Bidirectional | `{ type: "error", error: string }` |
+| Event         | Direction       | Payload                                                                                |
+| ------------- | --------------- | -------------------------------------------------------------------------------------- |
+| `sources`     | Server → Client | `{ type: "sources", mode: string, hits: KnowledgeHit[] }` — 问作者命中的知识库引用片段 |
+| `text`        | Server → Client | `{ type: "text", content: string }`                                                    |
+| `tool-call`   | Server → Client | `{ type: "tool-call", toolCallId, toolName, args, step?, thought? }`                   |
+| `tool-result` | Server → Client | `{ type: "tool-result", toolCallId, toolName, result, confidence?, latencyMs? }`       |
+| `tool-error`  | Server → Client | `{ type: "tool-error", toolCallId, toolName, error, step? }`                           |
+| `reflection`  | Server → Client | `{ type: "reflection", step, content }`                                                |
+| `done`        | Server → Client | `{ type: "done", finishReason }`                                                       |
+| `error`       | Bidirectional   | `{ type: "error", error: string }`                                                     |
 
 ## 权限模型 (RBAC)
 
-| 概念 | 含义 |
-| --- | --- |
-| `users.user_type` | `'admin'` = **超级管理员**（绕过全部权限检查，仅可数据库直接维护，前端/API 禁止创建）；`'user'` = 普通用户 |
-| `roles` + `user_roles` | 普通用户的权限来源 —— 所有已分配角色的 `module:action` 权限**并集**；`role_super_admin` 禁止分配 |
+| 概念                   | 含义                                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `users.user_type`      | `'admin'` = **超级管理员**（绕过全部权限检查，仅可数据库直接维护，前端/API 禁止创建）；`'user'` = 普通用户 |
+| `roles` + `user_roles` | 普通用户的权限来源 —— 所有已分配角色的 `module:action` 权限**并集**；`role_super_admin` 禁止分配           |
 
 - **超管专属路由**：`SUPER_ADMIN_ONLY_ROUTES = ["/cms/models", "/cms/knowledge"]`（管理模型平台密钥、Embedding 密钥与公开知识库）。由 `src/proxy.ts` / `auth-middleware.ts`、侧边栏 `superAdminOnly` 以及 `/api/ai-providers/*`、`/api/knowledge/*` 服务端双重校验。
 - **角色与用户编辑保护**：超级管理员可操作任意账号；普通管理员仅能编辑自己与非管理员普通用户（`permissionService.userEditBlockReason()`），且不能授予含用户写权限的敏感角色或修改已有用户角色。
 
 ## Environment Variables
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anonymous key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-only Supabase service role key (bypasses RLS) |
-| `JWT_SECRET` | Yes | Secret key for CMS JWT tokens |
-| `NEXT_PUBLIC_PASSWORD_SALT` | Yes | Client-side SHA-256 pre-hash salt |
-| `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` | No | Fallback chat model credentials when no `/cms/models` provider is active |
-| `RAG_EMBEDDING_BASE_URL` / `RAG_EMBEDDING_MODEL` / `RAG_EMBEDDING_API_KEY` / `RAG_MIN_SCORE` | No | Fallback 1024-dim embedding config when no `/cms/knowledge` DB config is active |
-
-## Testing & Verification
-
-1. **Unit & API Tests**: `npm run test:jest` (`src/__tests__/` and `src/tools/**/*.test.ts`). Cover both allowed and rejected (`401`/`403`) cases when touching auth, users, roles, or super-admin endpoints. Use `ghp_` prefix for test fixtures.
-2. **Lint & Format**: Run `npx eslint <files>` and `npx prettier --check <files>` on modified source files.
-3. **Production Build**: Run `npm run build` after completing work to catch strict TypeScript and static/route generation errors.
-4. **E2E & Pre-commit**: Run `npm run test:playwright:smoke` for UI changes and `npm run test:all` before committing.
+| Variable                                                                                     | Required | Purpose                                                                         |
+| -------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`                                                                   | Yes      | Supabase project URL                                                            |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`                                                              | Yes      | Supabase anonymous key                                                          |
+| `SUPABASE_SERVICE_ROLE_KEY`                                                                  | Yes      | Server-only Supabase service role key (bypasses RLS)                            |
+| `JWT_SECRET`                                                                                 | Yes      | Secret key for CMS JWT tokens                                                   |
+| `NEXT_PUBLIC_PASSWORD_SALT`                                                                  | Yes      | Client-side SHA-256 pre-hash salt                                               |
+| `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL`                                                     | No       | Fallback chat model credentials when no `/cms/models` provider is active        |
+| `RAG_EMBEDDING_BASE_URL` / `RAG_EMBEDDING_MODEL` / `RAG_EMBEDDING_API_KEY` / `RAG_MIN_SCORE` | No       | Fallback 1024-dim embedding config when no `/cms/knowledge` DB config is active |

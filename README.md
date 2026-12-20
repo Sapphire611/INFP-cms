@@ -170,7 +170,7 @@ src/
 
 ```bash
 npm run dev                    # 启动开发服务器 (http://localhost:3000)
-npm run build                  # 构建生产版本（交付前必跑）
+npm run build                  # 构建生产版本
 npm run start                  # 启动生产服务器
 npm run lint                   # 运行 ESLint
 npm run format                 # 格式化代码 (Prettier)
@@ -178,7 +178,7 @@ npm run format:check           # 检查代码格式
 npm run test:jest              # 运行 Jest 单元与接口测试
 npm run test:playwright:smoke  # 运行 Playwright 前端冒烟测试 (@smoke)
 npm run test:playwright:e2e    # 运行完整 Playwright E2E 测试
-npm run test:all               # 运行全部测试（提交前必跑）
+npm run test:all               # 运行全部测试
 ```
 
 ### 本地 Playwright 测试说明
@@ -190,7 +190,7 @@ npm run test:all               # 运行全部测试（提交前必跑）
 1. **数据库与密钥安全** — 服务端管理操作统一走 `services/` 层；`supabaseAdmin` 仅限服务端使用，所有平台密钥返回前端前必须脱敏，严禁写入源码、日志或测试快照。
 2. **权限控制** — `/cms/models` 与 `/cms/knowledge` 仅限超级管理员（`user_type = 'admin'`）；修改用户或角色权限时须同时覆盖允许与拒绝测试。
 3. **新增工具 / Agent** — 工具在 `src/tools/` 下按目录定义并导出至 `src/tools/index.ts`；Agent 在 `src/config/agents.ts` 中维护。
-4. **交付验证** — 改动文件执行 `npx eslint`、`npx prettier --check` 与 `npm run build`，提交前确保 `npm run test:all` 全部通过（测试数据使用 `ghp_` 前缀）。
+4. **交付验证** — 按 [项目验证规则](AGENTS.md#验证) 执行。
 
 ---
 

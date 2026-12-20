@@ -16,13 +16,13 @@ const compat = new FlatCompat({
 /** @type {import('eslint').Linter.Config[]} */
 export default [
   { files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"] },
-  { ignores: [".github/", ".husky/", "node_modules/", ".next/", "src/components/ui", "*.config.ts", "*.mjs", "src/generated/prisma"] },
+  { ignores: [".github/", ".husky/", "node_modules/", ".next/", "src/components/ui", "*.config.ts", "*.mjs"] },
   {
     languageOptions: {
       globals: globals.browser,
       parser: "@typescript-eslint/parser",
       parserOptions: {
-        project: "./tsconfig.json", // 已注释以提升速度
+        project: "./tsconfig.json",
       },
     },
     settings: {
